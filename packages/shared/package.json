@@ -1,0 +1,16 @@
+{
+  "name": "@okaybox/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Pure, platform-free logic shared by main and renderer: diff model, findings merge, brief heuristics.",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

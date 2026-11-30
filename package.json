@@ -1,0 +1,43 @@
+{
+  "name": "@okaybox/monorepo",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.21.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "prepare": "lefthook install",
+    "dev": "node scripts/dev.ts",
+    "build": "pnpm --filter @okaybox/web build && pnpm --filter @okaybox/desktop build",
+    "start": "pnpm --filter @okaybox/desktop start",
+    "typecheck": "pnpm -r run typecheck && tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "lint": "oxlint --deny-warnings && pnpm stylelint && sh scripts/guardrails/no-lint-disable.sh",
+    "stylelint": "stylelint \"**/*.css\"",
+    "fmt": "prettier --write .",
+    "fmt:check": "prettier --check .",
+    "dist:linux": "pnpm build && pnpm --filter @okaybox/desktop dist:linux",
+    "dist:mac": "pnpm build && pnpm --filter @okaybox/desktop dist:mac",
+    "clean": "rm -rf node_modules apps/*/node_modules packages/*/node_modules apps/*/dist packages/*/dist",
+    "crap": "vitest run --coverage && node scripts/guardrails/crap.ts apps/desktop/src apps/web/src packages scripts .claude/hooks",
+    "knip": "knip",
+    "dupes": "jscpd",
+    "bench": "node scripts/bench/shared.ts",
+    "bench:app": "node scripts/bench/app.ts"
+  },
+  "devDependencies": {
+    "@types/node": "24.12.4",
+    "@vitest/coverage-v8": "5.1.0",
+    "jscpd": "5.4.3",
+    "knip": "6.45.1",
+    "lefthook": "2.2.4",
+    "oxc-parser": "0.158.0",
+    "oxlint": "1.95.0",
+    "prettier": "3.10.1",
+    "stylelint": "18.1.0",
+    "stylelint-declaration-strict-value": "1.13.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.0"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@okaybox/source-control-github",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "GitHub adapter. Talks to GitHub through the user's own gh CLI login.",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    }
+  },
+  "dependencies": {
+    "@okaybox/contracts": "workspace:*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

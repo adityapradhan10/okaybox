@@ -1,0 +1,191 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "rules": {
+    "unicorn/require-module-specifiers": "off",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/consistent-type-assertions": [
+      "error",
+      {
+        "assertionStyle": "as",
+        "objectLiteralTypeAssertions": "never"
+      }
+    ],
+    "typescript/consistent-type-imports": "error",
+    "no-unused-vars": [
+      "error",
+      {
+        "argsIgnorePattern": "^_"
+      }
+    ],
+    "complexity": [
+      "error",
+      {
+        "max": 10
+      }
+    ],
+    "max-depth": [
+      "error",
+      {
+        "max": 3
+      }
+    ],
+    "max-params": [
+      "error",
+      {
+        "max": 3
+      }
+    ],
+    "max-lines": [
+      "error",
+      {
+        "max": 250,
+        "skipBlankLines": true,
+        "skipComments": true
+      }
+    ],
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["@okaybox/*/src", "@okaybox/*/src/**"],
+            "message": "Import a package through its entry point, not its src folder."
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["packages/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@okaybox/*/src", "@okaybox/*/src/**"],
+                "message": "Import a package through its entry point, not its src folder."
+              },
+              {
+                "group": ["@okaybox/desktop", "@okaybox/web", "**/apps/**"],
+                "message": "Packages never import an app. Pass what they need in as arguments."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/contracts/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@okaybox/*/src", "@okaybox/*/src/**"],
+                "message": "Import a package through its entry point, not its src folder."
+              },
+              {
+                "group": ["@okaybox/desktop", "@okaybox/web", "**/apps/**"],
+                "message": "Packages never import an app. Pass what they need in as arguments."
+              },
+              {
+                "regex": "^(node:.+|(assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib)(/.*)?)$",
+                "message": "No Node here. I/O lives in the main process, behind a method in packages/contracts."
+              },
+              {
+                "group": ["electron", "electron/*"],
+                "message": "Only apps/desktop talks to Electron."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/shared/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@okaybox/*/src", "@okaybox/*/src/**"],
+                "message": "Import a package through its entry point, not its src folder."
+              },
+              {
+                "group": ["@okaybox/desktop", "@okaybox/web", "**/apps/**"],
+                "message": "Packages never import an app. Pass what they need in as arguments."
+              },
+              {
+                "regex": "^(node:.+|(assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib)(/.*)?)$",
+                "message": "No Node here. I/O lives in the main process, behind a method in packages/contracts."
+              },
+              {
+                "group": ["electron", "electron/*"],
+                "message": "Only apps/desktop talks to Electron."
+              },
+              {
+                "group": ["react", "react/*", "react-dom", "react-dom/*"],
+                "message": "packages/shared is pure: no UI libraries."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/web/src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@okaybox/*/src", "@okaybox/*/src/**"],
+                "message": "Import a package through its entry point, not its src folder."
+              },
+              {
+                "regex": "^(node:.+|(assert|async_hooks|buffer|child_process|cluster|console|constants|crypto|dgram|diagnostics_channel|dns|domain|events|fs|http|http2|https|inspector|module|net|os|path|perf_hooks|process|punycode|querystring|readline|repl|stream|string_decoder|sys|timers|tls|trace_events|tty|url|util|v8|vm|wasi|worker_threads|zlib)(/.*)?)$",
+                "message": "No Node here. I/O lives in the main process, behind a method in packages/contracts."
+              },
+              {
+                "group": ["electron", "electron/*"],
+                "message": "Only apps/desktop talks to Electron."
+              },
+              {
+                "group": ["@okaybox/source-control-github", "@okaybox/reviewer-*"],
+                "message": "The renderer reaches GitHub and reviewers only through the bridge in packages/contracts, and never by reviewer name."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/web/src/**/*.tsx"],
+      "rules": {
+        "complexity": [
+          "error",
+          {
+            "max": 5
+          }
+        ]
+      }
+    },
+    {
+      "files": ["**/*.test.ts", "**/*.test.tsx"],
+      "rules": {
+        "max-lines": "off"
+      }
+    }
+  ],
+  "ignorePatterns": ["**/dist/**", "**/release/**", "**/node_modules/**", "coverage/**"]
+}

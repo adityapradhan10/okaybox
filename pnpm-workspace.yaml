@@ -1,0 +1,20 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Packages allowed to run install scripts. Electron downloads its binary here.
+allowBuilds:
+  electron: true
+  esbuild: true
+  electron-winstaller: false
+  # Hooks are installed by our own prepare script instead.
+  lefthook: false
+
+catalog:
+  "@types/react": 19.3.0
+  "@types/react-dom": 19.3.0
+  react: 19.3.1
+  react-dom: 19.3.1
+
+patchedDependencies:
+  "@pierre/diffs@1.6.4": patches/@pierre__diffs@1.6.4.patch

@@ -1,0 +1,19 @@
+{
+  "name": "@okaybox/reviewer-codex",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Codex reviewer adapter. Runs the user's local codex CLI.",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    }
+  },
+  "dependencies": {
+    "@okaybox/reviewer-core": "workspace:*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

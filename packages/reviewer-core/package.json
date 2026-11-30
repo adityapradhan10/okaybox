@@ -1,0 +1,20 @@
+{
+  "name": "@okaybox/reviewer-core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Reviewer adapter interface and the shared review schema every reviewer must return.",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    }
+  },
+  "dependencies": {
+    "@okaybox/contracts": "workspace:*",
+    "@okaybox/shared": "workspace:*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

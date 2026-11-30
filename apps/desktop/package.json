@@ -1,0 +1,29 @@
+{
+  "name": "@okaybox/desktop",
+  "productName": "okaybox",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "okaybox Electron shell: main process, preload and packaging.",
+  "main": "dist/main.cjs",
+  "scripts": {
+    "build": "tsdown && node scripts/copy-renderer.ts",
+    "start": "electron .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "dist:linux": "electron-builder --linux",
+    "dist:mac": "electron-builder --mac"
+  },
+  "dependencies": {
+    "@okaybox/contracts": "workspace:*",
+    "@okaybox/reviewer-claude": "workspace:*",
+    "@okaybox/reviewer-codex": "workspace:*",
+    "@okaybox/reviewer-core": "workspace:*",
+    "@okaybox/shared": "workspace:*",
+    "@okaybox/source-control-github": "workspace:*"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0",
+    "tsdown": "0.23.7"
+  }
+}
