@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PR review aspects",
+  "description": "The checklist the pr-review skill applies. Add an aspect when a review finds a class of bug the list does not cover yet.",
+  "type": "object",
+  "required": ["aspects"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "aspects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/aspect"
+      }
+    }
+  },
+  "$defs": {
+    "aspect": {
+      "type": "object",
+      "required": ["id", "title", "when", "ask", "lookFor"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Stable kebab-case id.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "title": {
+          "description": "Short name of the bug class.",
+          "type": "string"
+        },
+        "when": {
+          "description": "Which changes this aspect applies to. The reviewer skips the aspect when the diff does not match.",
+          "type": "string"
+        },
+        "ask": {
+          "description": "The one question to ask of the changed code.",
+          "type": "string"
+        },
+        "lookFor": {
+          "description": "Concrete signals that point to the bug.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "notAFinding": {
+          "description": "Cases that look like this bug but should be dropped.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "examples": {
+          "description": "Real findings from past reviews in this repo. Add one when a review finds a bug in this aspect's class.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["pr", "finding"],
+            "additionalProperties": false,
+            "properties": {
+              "pr": {
+                "type": "integer"
+              },
+              "finding": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

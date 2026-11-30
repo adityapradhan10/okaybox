@@ -1,0 +1,277 @@
+{
+  "$schema": "./aspects.schema.json",
+  "aspects": [
+    {
+      "id": "process-boundary",
+      "title": "What the renderer can reach",
+      "when": "The change touches `apps/web`, `apps/desktop/src/preload.ts`, `packages/contracts`, IPC handlers or the window setup.",
+      "ask": "Can the renderer now reach Node, the disk, the network or the GitHub token, directly or through a method that does more than its name says?",
+      "lookFor": [
+        "Node, Electron or `fs` imports in `apps/web` or `packages/shared`",
+        "A preload mapping that passes through a channel name or arbitrary arguments instead of one typed method",
+        "The token, or a value derived from it, in an IPC result, an emitted state, a log or an error message",
+        "`contextIsolation`, `sandbox` or `nodeIntegration` loosened",
+        "A renderer `fetch` to GitHub or any other host"
+      ]
+    },
+    {
+      "id": "ipc-contract",
+      "title": "Contracts, Results and validation",
+      "when": "The change adds or edits a method in `packages/contracts`, a preload mapping or a handler in `apps/desktop/src/ipc`.",
+      "ask": "Does the method exist on every layer (contract, preload, handler, UI), validate its input in main, and return a `Result` on every path, including a throw?",
+      "lookFor": [
+        "A handler path that throws or rejects across IPC instead of returning `{ ok: false }`",
+        "Renderer input used in main without a check (a login, a path, a PR ref, a URL)",
+        "A contract method with no handler, or a handler left on `not_implemented` while the UI calls it",
+        "Error codes the renderer cannot tell apart, so it shows the wrong message"
+      ]
+    },
+    {
+      "id": "auth-and-trust",
+      "title": "Sign-in, tokens and whose account",
+      "when": "The change touches sign-in, sign-out, the `gh` CLI, the device flow, token storage or any GitHub call made with the token.",
+      "ask": "Can a stale or wrong token be used, can the token leave main or reach disk unencrypted, and does sign-out really drop everything signed in?",
+      "lookFor": [
+        "A token printed, logged, put in an error message or written to disk outside `safeStorage`",
+        "Sign-out or a switch of account that leaves the old token, cache or inbox in memory",
+        "A slow call for the old account that finishes after a new sign-in and overwrites it",
+        "A 401 treated like an offline error, or an offline error that signs the viewer out",
+        "A GitHub URL or host built from data GitHub or the renderer sent"
+      ]
+    },
+    {
+      "id": "posting-and-drafts",
+      "title": "Nothing reaches GitHub without approval",
+      "when": "The change touches drafts, posting reviews or comments, or any GitHub write.",
+      "ask": "Is every GitHub write the result of the viewer's explicit post, and does it send only approved drafts?",
+      "lookFor": [
+        "A write that runs on load, on refresh, on retry, or from a test or dev run",
+        "Unapproved or discarded drafts included in a post",
+        "A retry that posts twice after a timeout",
+        "A post whose failure loses the drafts"
+      ]
+    },
+    {
+      "id": "reviewer-adapter",
+      "title": "Reviewers stay behind the adapter",
+      "when": "The change touches `packages/reviewer-*`, reviewer orchestration, checkouts or findings.",
+      "ask": "Does the UI and orchestration read capabilities only, does the reviewer run read-only in a separate checkout, and is its output parsed as untrusted data?",
+      "lookFor": [
+        "Reviewer names (`claude`, `codex`) checked outside their adapter packages",
+        "A reviewer pointed at the user's working copy, or given write access",
+        "Reviewer output trusted without validating it against the findings schema",
+        "A finding the viewer already rejected shown again, or the same finding shown twice"
+      ]
+    },
+    {
+      "id": "child-processes",
+      "title": "Commands main runs",
+      "when": "The change runs `gh`, `git` or a reviewer CLI, or changes how main finds or kills processes.",
+      "ask": "Can an argument become a flag or a shell command, can the process outlive the app, and does a missing binary give a clear message?",
+      "lookFor": [
+        "`exec` or a shell string where `execFile` with an argument list belongs",
+        "A value from GitHub or the renderer passed without a `--` or a format check, so it reads as a flag",
+        "Processes killed by name or pattern instead of the PID main started",
+        "A child with no timeout, or one left running on quit",
+        "PATH that differs when the app opens from the Dock or a desktop launcher"
+      ]
+    },
+    {
+      "id": "local-data",
+      "title": "What is stored and where",
+      "when": "The change writes files under `userData`, adds a cache, or adds a network call.",
+      "ask": "Does the data go only where `05_storage-and-privacy.md` says, with a way to remove it, and does every network call go only to GitHub or a reviewer CLI?",
+      "lookFor": [
+        "A new host or third-party endpoint",
+        "Telemetry or crash reports without opt-in",
+        "Files written world-readable, or outside `userData`",
+        "Dev runs or tests that write to the installed app's data directory",
+        "Data kept after sign-out that belonged to the old account"
+      ]
+    },
+    {
+      "id": "check-bypass",
+      "title": "Checks that can be escaped",
+      "when": "The change adds or edits a guard: a lint rule, a git or agent hook, a guardrail script, a CI job, the gitleaks config or an exemption list.",
+      "ask": "Can ordinary code or syntax reach the forbidden outcome while the check still passes?",
+      "lookFor": [
+        "Exemptions wider than the one file or value that needs them (a glob, a pattern instead of one exact value)",
+        "Matching on one exact spelling: one identifier name, direct member access only, the first word of a command",
+        "Equivalent forms the parser skips: destructuring, renamed imports, options built elsewhere, quotes, `--`, shell keywords and wrappers",
+        "A doc promise (\"cannot be disabled\") that the rule list does not keep",
+        "Read-only uses blocked along with the writes the guard is meant to stop"
+      ],
+      "notAFinding": [
+        "A bypass that needs deliberate obfuscation a syntax rule cannot follow, when the code already notes the limit and CI stays the gate"
+      ]
+    },
+    {
+      "id": "fail-closed",
+      "title": "Missing data or errors take the safe path",
+      "when": "The change handles a missing value, a failed call, a thrown error or a fallback.",
+      "ask": "When the input is missing or a call throws, does the code fail safe and leave the viewer on a handled screen with a way forward?",
+      "lookFor": [
+        "A missing response, row or field treated as success (an empty inbox shown after a failed fetch)",
+        "A thrown error that skips the state change or message the flow promises",
+        "Errors after a one-time code or state is consumed, leaving no way to retry"
+      ]
+    },
+    {
+      "id": "untrusted-input",
+      "title": "Shapes external input can take",
+      "when": "The change parses a GitHub REST or GraphQL response, reviewer output, a file on disk, CLI output or renderer input.",
+      "ask": "What happens with null, an empty string, a list, or a missing field in each place the code reads the input?",
+      "lookFor": [
+        "Valid JSON `null`, `[]` or a string where an object is assumed (a deleted author, a GraphQL node hidden by permissions)",
+        "An array checked, but its entries assumed to be objects",
+        "An empty or whitespace value that matches everything (`\"abc\".includes(\"\")`)",
+        "A `Result`-returning function that can still throw on bad input",
+        "Partial GraphQL data returned alongside `errors`"
+      ]
+    },
+    {
+      "id": "races-and-stale-writes",
+      "title": "Concurrent calls and stale results",
+      "when": "The change has async state in main or the renderer, refreshes, polling, retries, or several windows or accounts.",
+      "ask": "If two of these run at once, or an old one finishes after a new one, which write wins?",
+      "lookFor": [
+        "A slow refresh that overwrites a newer one",
+        "One piece of busy state shared by several items",
+        "A result applied after sign-out, account switch or cancel",
+        "A store update from main that the renderer applies out of order"
+      ]
+    },
+    {
+      "id": "every-surface",
+      "title": "Entry points and reverse states",
+      "when": "The change adds or changes a user action, a screen, or a state the viewer can enter.",
+      "ask": "Does the action have a key binding, a command palette entry and a visible control, and does every way in have a way out?",
+      "lookFor": [
+        "A button with no key, or a key with no visible control",
+        "A key binding that fires while typing in an input",
+        "A one-way door: hide without show, reject without restore, a pending state with no cancel",
+        "Focus lost or left on a removed element after the action"
+      ],
+      "notAFinding": [
+        "The command palette or keymap the binding needs does not exist yet and its issue is named"
+      ]
+    },
+    {
+      "id": "user-flow",
+      "title": "Dead ends and lost paths",
+      "when": "The change moves, removes or adds screens, links, buttons or navigation.",
+      "ask": "Can the viewer still reach every action they could before, and does each link lead to the right target?",
+      "lookFor": [
+        "Entry points removed with no replacement (a retry, a sign-in option)",
+        "Links that open the wrong PR or drop the selected item",
+        "Messages that stay after the problem is fixed",
+        "External links opened inside the app window instead of the browser"
+      ],
+      "notAFinding": [
+        "The lost path has no design or product decision yet. Raise it as a question to the user"
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Screen readers, reduced motion and small windows",
+      "when": "The change touches UI markup, motion, live content, menus or overlays.",
+      "ask": "Does this still work for a screen reader user, someone with reduced motion on, and a small window?",
+      "lookFor": [
+        "Live regions mounted together with their first content, so it is not announced",
+        "Animations with no `prefers-reduced-motion` override",
+        "Lists or popovers with no max height or scroll",
+        "Icon-only controls without a label"
+      ]
+    },
+    {
+      "id": "design-fidelity",
+      "title": "Matches the design and keeps the look",
+      "when": "The change edits CSS modules, tokens in `apps/web/src/styles.css`, or layout.",
+      "ask": "Does the rendered result match the design canvas and use the tokens, in light and dark?",
+      "lookFor": [
+        "Hard-coded colours or sizes where a token exists",
+        "A token defined for one theme only",
+        "Styles applied in every state when only one state should get them",
+        "Layout that shifts when content loads (skeleton height differs from the row)"
+      ],
+      "notAFinding": [
+        "The design sets the value on purpose. Check the design canvas before flagging a colour or size"
+      ]
+    },
+    {
+      "id": "boundaries-and-rounding",
+      "title": "Thresholds, rounding and off-by-one",
+      "when": "The change compares numbers against limits, rounds values, formats times, or pages through lists.",
+      "ask": "At exactly the limit, one below and one above, does the code pick the right state?",
+      "lookFor": [
+        "A state chosen from a rounded value",
+        "`<` versus `<=` at the threshold",
+        "A page loop that stops one page early or never stops",
+        "Times formatted from a clock that differs from the one compared"
+      ]
+    },
+    {
+      "id": "performance",
+      "title": "Wasted work on the hot path",
+      "when": "The change touches opening a PR, rendering a diff, switching files, the inbox list, or start-up.",
+      "ask": "Does this add work the viewer waits for, and are there before and after numbers?",
+      "lookFor": [
+        "An awaited network or process call before the first paint",
+        "One request per item where one query covers the list",
+        "Re-rendering the whole list or diff on every store change",
+        "Hot-path changes with no numbers from `06_performance.md`"
+      ]
+    },
+    {
+      "id": "docs-match-code",
+      "title": "Docs, specs and comments agree with the code",
+      "when": "The change edits docs, comments or agent instructions, or changes code a doc describes.",
+      "ask": "Would someone following this doc write code that the contracts, Electron or the checks reject, or rely on a guarantee that does not hold?",
+      "lookFor": [
+        "Field, method, channel or file names that differ between doc and code",
+        "Claims broader than the checks behind them (\"CI reruns everything\")",
+        "A roadmap item ticked for work the change does not finish, or finished work left unticked",
+        "A doc that disagrees with the PRD"
+      ]
+    },
+    {
+      "id": "test-gaps",
+      "title": "Tests that would catch the bug",
+      "when": "The change adds logic that gates CI, guards the token or the process boundary, posts to GitHub, or ships with a fake.",
+      "ask": "If this code broke, would a focused test go red?",
+      "lookFor": [
+        "Guardrails (lint rules, hooks, guardrail scripts) with no committed tests",
+        "Fakes that do not record what the code must get right (arguments, HTTP method, headers)",
+        "Boundary cases missing from tests of a threshold",
+        "A fix for a reported bug without a test that fails on the old code"
+      ],
+      "notAFinding": [
+        "Smoke tests, tests for trivial code, or regression tests for deleted features"
+      ]
+    },
+    {
+      "id": "ci-and-tooling",
+      "title": "Checks the change will fail",
+      "when": "The change removes imports or files, adds exports or dependencies, or edits CI config.",
+      "ask": "Will typecheck, lint, fmt, CRAP, knip, jscpd or the build fail on this branch, on Linux or macOS?",
+      "lookFor": [
+        "Exports left with no importer after a file is deleted",
+        "Dependencies added without approval, or not pinned to an exact version",
+        "Code that only works on one of macOS and Linux",
+        "Failing `gh pr checks` the change caused"
+      ]
+    },
+    {
+      "id": "agent-instructions",
+      "title": "Skills and agent workflows",
+      "when": "The change edits `.agents/skills/`, `AGENTS.md`, `CLAUDE.md` or the Claude Code hooks.",
+      "ask": "If an agent follows these steps literally, in parallel with other agents, does it do the right thing?",
+      "lookFor": [
+        "Steps that start work before its blockers are done",
+        "Parallel agents with no separate worktree",
+        "Steps that need an approval `AGENTS.md` asks for but do not ask",
+        "Instructions that contradict another doc or a guardrail"
+      ]
+    }
+  ]
+}
