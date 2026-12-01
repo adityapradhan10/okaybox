@@ -1,0 +1,40 @@
+# Git hooks, installed by `pnpm install` (the prepare script). Hook scripts live in
+# .lefthook/<hook>/ and shared helpers in .lefthook/lib/; scripts always run. Commands with a glob
+# are skipped when no staged file matches. A Claude Code hook blocks the common ways to skip these
+# (.claude/settings.json); CI reruns the same checks and is the real gate.
+# Never bypass these hooks; see "Git" in AGENTS.md. docs/operations/03_guardrails.md explains them.
+pre-commit:
+  scripts:
+    "check-private.sh":
+      runner: sh
+  commands:
+    secrets:
+      # gitleaks is a standalone binary, not an npm package. Without it the hook warns and CI scans.
+      run: |
+        if command -v gitleaks >/dev/null; then
+          gitleaks git --pre-commit --staged --redact --no-banner
+        else
+          echo "gitleaks is not installed, so staged files were not scanned for secrets. CI will scan them."
+        fi
+    format:
+      glob: "*.{ts,tsx,mts,mjs,js,json,md,css,yml,yaml}"
+      run: pnpm exec prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    check:
+      run: pnpm lint && pnpm typecheck
+
+commit-msg:
+  commands:
+    message:
+      run: node scripts/guardrails/commit-message.ts {1}
+
+pre-push:
+  scripts:
+    "check-push-refs.sh":
+      runner: sh
+      use_stdin: true
+  commands:
+    crap:
+      run: pnpm crap
+    dupes:
+      run: pnpm dupes

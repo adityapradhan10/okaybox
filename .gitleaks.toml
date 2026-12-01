@@ -1,0 +1,14 @@
+# gitleaks config: the default rules, plus allowlists for known false positives.
+# Keep each entry as narrow as possible: one rule, one file, one line pattern.
+
+[extend]
+useDefault = true
+
+# The GitHub OAuth app's client ID is public by design: the device flow needs no secret.
+[[allowlists]]
+description = "Public OAuth client ID for the GitHub device flow"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^packages/source-control-github/src/deviceFlow\.ts$''']
+regexTarget = "line"
+regexes = ['''\bexport const OAUTH_CLIENT_ID = "''']
