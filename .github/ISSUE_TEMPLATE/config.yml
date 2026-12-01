@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Feature request
+    url: https://github.com/adityapradhan10/okaybox/discussions/categories/ideas
+    about: Suggest an improvement in Ideas discussions. Accepted ideas become issues.
+  - name: Question
+    url: https://github.com/adityapradhan10/okaybox/discussions/categories/q-a
+    about: Ask how to do something in Q&A discussions.

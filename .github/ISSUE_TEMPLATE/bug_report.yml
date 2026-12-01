@@ -1,0 +1,116 @@
+name: Bug report
+description: Something in okaybox is broken, crashes, or behaves incorrectly.
+labels: [bug, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One problem per issue. Feature requests belong in
+        [Ideas discussions](https://github.com/adityapradhan10/okaybox/discussions/categories/ideas).
+        Redact tokens and private repo names from anything you paste.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and did not find a duplicate.
+          required: true
+        - label: I included enough detail to reproduce the problem.
+          required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Inbox
+        - PR screen and diff
+        - Reviewers (Claude Code, Codex)
+        - Drafts and posting to GitHub
+        - Sign-in
+        - Install, updates or startup
+        - Docs
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a PR from the inbox
+        2. Run Claude Code on it
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+
+  - type: dropdown
+    id: impact
+    attributes:
+      label: Impact
+      options:
+        - Blocks reviewing completely
+        - Major degradation or frequent failure
+        - Minor bug or occasional failure
+        - Cosmetic
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: okaybox version
+      placeholder: 0.1.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS
+      options: [macOS, Linux]
+    validations:
+      required: true
+
+  - type: input
+    id: tools
+    attributes:
+      label: Reviewer CLI versions
+      description: Output of `claude --version` and `codex --version`, whichever you use.
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or stack traces
+      description: The most relevant lines only. Redacted.
+      render: shell
+
+  - type: upload
+    id: attachments
+    attributes:
+      label: Screenshots or recordings
+    validations:
+      required: false
+      accept: ".png,.jpg,.jpeg,.gif,.webp,.mp4,.mov,.webm,.log,.txt"
+
+  - type: textarea
+    id: workaround
+    attributes:
+      label: Workaround
+      description: If you found one.

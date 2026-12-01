@@ -1,0 +1,82 @@
+# Labels each issue and PR by how much its author is trusted, from .github/VOUCHED.td.
+# When the list changes, every open issue and PR is relabelled.
+name: Vouch
+
+on:
+  issues:
+    types: [opened, reopened]
+  # pull_request_target so PRs from forks can be labelled. This job reads the list from the
+  # default branch through the API and never checks out or runs PR code; keep it that way.
+  pull_request_target:
+    types: [opened, reopened]
+  push:
+    branches: [main]
+    paths: [.github/VOUCHED.td, .github/workflows/vouch.yml]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: vouch-${{ github.event.issue.number || github.event.pull_request.number || 'all' }}
+  cancel-in-progress: true
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
+        with:
+          script: |
+            const repo = { owner: context.repo.owner, repo: context.repo.repo };
+            const { data: file } = await github.rest.repos.getContent({
+              ...repo,
+              path: ".github/VOUCHED.td",
+              ref: context.payload.repository.default_branch,
+            });
+            const listed = new Map();
+            for (const line of Buffer.from(file.content, "base64").toString("utf8").split("\n")) {
+              const match = /^(-?)github:(\S+)/.exec(line.trim());
+              if (match) listed.set(match[2].toLowerCase(), match[1] ? "denounced" : "trusted");
+            }
+
+            const items =
+              context.payload.issue || context.payload.pull_request
+                ? [context.payload.issue ?? context.payload.pull_request]
+                : await github.paginate(github.rest.issues.listForRepo, { ...repo, state: "open", per_page: 100 });
+
+            // Ask for the author's permission on the repo. author_association can't be used: this
+            // token sees a private org member as an outsider. "maintain" reports as "write".
+            const permissionByLogin = new Map();
+            const hasWriteAccess = async (login) => {
+              if (!permissionByLogin.has(login)) {
+                let permission = "none";
+                try {
+                  const { data } = await github.rest.repos.getCollaboratorPermissionLevel({ ...repo, username: login });
+                  permission = data.permission;
+                } catch (error) {
+                  if (error.status !== 404) throw error;
+                }
+                permissionByLogin.set(login, permission);
+              }
+              return ["admin", "write"].includes(permissionByLogin.get(login));
+            };
+
+            for (const item of items) {
+              const login = item.user.login.toLowerCase();
+              const status =
+                listed.get(login) ??
+                (item.user.type === "Bot" || (await hasWriteAccess(login)) ? "trusted" : "unvouched");
+              const next = `vouch:${status}`;
+              const current = item.labels.map(({ name }) => name).filter((name) => name.startsWith("vouch:"));
+              for (const name of current) {
+                if (name !== next) await github.rest.issues.removeLabel({ ...repo, issue_number: item.number, name });
+              }
+              if (!current.includes(next)) {
+                await github.rest.issues.addLabels({ ...repo, issue_number: item.number, labels: [next] });
+              }
+              core.info(`#${item.number} (${item.user.login}): ${next}`);
+            }

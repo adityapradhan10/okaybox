@@ -1,0 +1,169 @@
+# The merge gate. Git hooks run the same checks locally but can be skipped; this can't.
+# docs/operations/03_guardrails.md explains each check.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A new push to a pull request replaces its running checks. Pushes to main always finish.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # Each check runs even when an earlier one failed, so one run shows every problem.
+      - name: Format
+        run: pnpm fmt:check
+      - name: Typecheck
+        if: ${{ !cancelled() }}
+        run: pnpm typecheck
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: pnpm lint
+      - name: CRAP (tests with coverage)
+        if: ${{ !cancelled() }}
+        run: pnpm crap
+      - name: Unused code
+        if: ${{ !cancelled() }}
+        run: pnpm knip
+      - name: Duplicate code
+        if: ${{ !cancelled() }}
+        run: pnpm dupes
+      - name: Build
+        if: ${{ !cancelled() }}
+        run: pnpm build
+
+  # Whether a pull request changes code the benchmarks measure.
+  perf-changes:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      measure: ${{ steps.diff.outputs.measure }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --quiet "$BASE...HEAD" -- apps packages scripts/bench pnpm-lock.yaml; then
+            echo "measure=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "measure=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  # Speed, against the base branch on the same runner (docs/internals/06_performance.md#how-we-measure).
+  # The packages/shared benchmark fails the run at 10% slower. The app run is only reported.
+  perf:
+    needs: perf-changes
+    if: ${{ needs.perf-changes.outputs.measure == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BASE: ${{ github.event.pull_request.base.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Check out base
+        run: git worktree add --detach "$RUNNER_TEMP/base" "$BASE"
+      - name: packages/shared benchmark (the gate)
+        run: pnpm bench --base "$RUNNER_TEMP/base"
+      # The app numbers matter most when the gate failed, so these run anyway.
+      - name: Build base and head
+        if: ${{ !cancelled() }}
+        run: |
+          pnpm build
+          cd "$RUNNER_TEMP/base"
+          pnpm install --frozen-lockfile
+          pnpm build
+      # Ubuntu 24.04 and later block the sandbox of an unpackaged Electron. Allowing it on this
+      # throwaway VM keeps the sandbox on, so the run measures the app users get.
+      - name: App benchmark (reported, never fails the run)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          xvfb-run -a pnpm bench:app --base "$RUNNER_TEMP/base"
+
+  # Scans every commit of the tested branch for leaked secrets, not just the latest tree. HEAD only:
+  # fetch-depth 0 also fetches other branches, and one branch must not fail another's run.
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks
+        run: |
+          tarball="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$RUNNER_TEMP/$tarball" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$tarball"
+          echo "$GITLEAKS_SHA256  $RUNNER_TEMP/$tarball" | sha256sum --check
+          tar xzf "$RUNNER_TEMP/$tarball" -C "$RUNNER_TEMP" gitleaks
+      - name: Scan history
+        run: '"$RUNNER_TEMP/gitleaks" git --redact --no-banner --log-opts=HEAD'
+
+  # Lists changed files a person should read (see .github/protected-paths). Never fails the run.
+  protected-paths:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: List protected files
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          GUARDRAILS: ${{ github.server_url }}/${{ github.repository }}/blob/${{ github.event.pull_request.base.sha }}/docs/operations/03_guardrails.md#protected-paths
+        run: |
+          specs=()
+          while read -r pattern; do
+            specs+=(":(glob)$pattern")
+          done < <(grep -Ev '^\s*(#|$)' .github/protected-paths)
+
+          files=$(git diff --name-only "$BASE...$HEAD" -- "${specs[@]}")
+          {
+            echo "## Protected paths"
+            if [ -z "$files" ]; then
+              echo "No protected files changed."
+            else
+              echo "A person should read these against [the guardrails doc]($GUARDRAILS):"
+              echo
+              echo "$files" | sed 's/.*/- `&`/'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,46 @@
+# Files a person should read before merging, one glob per line. The `protected-paths` job in
+# workflows/ci.yml lists the ones a pull request changes. docs/operations/03_guardrails.md
+# explains why each group is here. `*` stays inside a folder, `**` crosses folders.
+
+# Guardrails: CI, hooks, agent rules
+.github/**
+.claude/settings.json
+.claude/hooks/**
+.lefthook/**
+lefthook.yml
+scripts/guardrails/**
+# The speed gate: its threshold, statistics and what it times
+scripts/bench/**
+AGENTS.md
+
+# Configs of the checks themselves: weaken one and a check passes that should fail
+.oxlintrc.json
+stylelint.config.mjs
+vitest.config.ts
+tsconfig.base.json
+tsconfig.json
+**/tsconfig.json
+.prettierrc.json
+.prettierignore
+.jscpd.json
+knip.json
+.gitleaks.toml
+.gitleaksignore
+pnpm-workspace.yaml
+
+# The process boundary: what the renderer can ask main to do
+packages/contracts/**
+apps/desktop/src/preload.ts
+apps/desktop/src/ipc/**
+apps/desktop/src/window/**
+
+# The GitHub token and anything that posts to GitHub
+packages/source-control-github/**
+
+# Reviewer processes: read-only, in a separate checkout
+packages/reviewer-*/**
+
+# Packaging: what ships to users
+apps/desktop/package.json
+apps/desktop/tsdown.config.ts
+apps/desktop/electron-builder.*

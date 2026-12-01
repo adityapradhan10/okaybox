@@ -1,0 +1,94 @@
+[
+  {
+    "name": "bug",
+    "color": "d73a4a",
+    "description": "Something is broken or behaving incorrectly."
+  },
+  {
+    "name": "enhancement",
+    "color": "a2eeef",
+    "description": "Requested improvement or new capability."
+  },
+  {
+    "name": "needs-triage",
+    "color": "fbca04",
+    "description": "Needs maintainer review and initial categorization."
+  },
+  {
+    "name": "needs more info",
+    "color": "671411",
+    "description": "Waiting on the reporter. Closes 7 days after this label was added."
+  },
+  { "name": "accepted", "color": "4f801a", "description": "Idea accepted; tracked as an issue." },
+  { "name": "good first issue", "color": "7057ff", "description": "Good for newcomers." },
+  {
+    "name": "vouch:trusted",
+    "color": "1f883d",
+    "description": "Author has write access, is a bot, or is listed in .github/VOUCHED.td."
+  },
+  {
+    "name": "vouch:unvouched",
+    "color": "fbca04",
+    "description": "Author is not yet listed in .github/VOUCHED.td."
+  },
+  {
+    "name": "vouch:denounced",
+    "color": "d1242f",
+    "description": "Author is denounced in .github/VOUCHED.td."
+  },
+  {
+    "name": "size:XS",
+    "color": "0e8a16",
+    "description": "0-9 changed lines, tests and lockfile excluded."
+  },
+  {
+    "name": "size:S",
+    "color": "5ebd3e",
+    "description": "10-29 changed lines, tests and lockfile excluded."
+  },
+  {
+    "name": "size:M",
+    "color": "fbca04",
+    "description": "30-99 changed lines, tests and lockfile excluded."
+  },
+  {
+    "name": "size:L",
+    "color": "fe7d37",
+    "description": "100-499 changed lines, tests and lockfile excluded."
+  },
+  {
+    "name": "size:XL",
+    "color": "d93f0b",
+    "description": "500-999 changed lines, tests and lockfile excluded."
+  },
+  {
+    "name": "size:XXL",
+    "color": "b60205",
+    "description": "1,000+ changed lines, tests and lockfile excluded."
+  },
+  {
+    "name": "wayfinder:map",
+    "color": "5319e7",
+    "description": "A wayfinder map: the destination and its decisions."
+  },
+  {
+    "name": "wayfinder:research",
+    "color": "5319e7",
+    "description": "Wayfinder ticket answered by research."
+  },
+  {
+    "name": "wayfinder:prototype",
+    "color": "5319e7",
+    "description": "Wayfinder ticket answered by a rough artifact the user reacts to."
+  },
+  {
+    "name": "wayfinder:grilling",
+    "color": "5319e7",
+    "description": "Wayfinder ticket answered by questioning the user."
+  },
+  {
+    "name": "wayfinder:task",
+    "color": "5319e7",
+    "description": "Wayfinder ticket: manual work that unblocks a decision."
+  }
+]

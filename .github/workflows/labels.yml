@@ -1,0 +1,41 @@
+# Keeps the repo's labels matching .github/labels.json. Labels not in the file are left alone.
+name: Labels
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/labels.json, .github/workflows/labels.yml]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          sparse-checkout: .github/labels.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
+        with:
+          script: |
+            const fs = require("node:fs");
+            const labels = JSON.parse(fs.readFileSync(".github/labels.json", "utf8"));
+            const repo = { owner: context.repo.owner, repo: context.repo.repo };
+            for (const label of labels) {
+              try {
+                const { data: existing } = await github.rest.issues.getLabel({ ...repo, name: label.name });
+                if (existing.color !== label.color || (existing.description ?? "") !== label.description) {
+                  await github.rest.issues.updateLabel({ ...repo, ...label });
+                  core.info(`updated ${label.name}`);
+                }
+              } catch (error) {
+                if (error.status !== 404) throw error;
+                await github.rest.issues.createLabel({ ...repo, ...label });
+                core.info(`created ${label.name}`);
+              }
+            }
