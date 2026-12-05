@@ -1,0 +1,119 @@
+/* Global base rules. Every value comes from tokens.css. */
+@import "./tokens.css";
+
+:root {
+  font: var(--type-body);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg-chrome);
+  color: var(--fg);
+  /* Only macOS draws subpixel text too heavy on dark; other platforms ignore it. */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Thin scrollbars in the theme's colours. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-input) transparent;
+}
+
+/* App chrome is not text to select, and shows the arrow, not the I-beam. Text the viewer reads or
+   types (diffs, comments, descriptions, inputs) stays selectable: it never matches these. */
+button,
+[role="button"],
+[role="tab"],
+[role="menuitem"],
+[role="option"],
+[role="radio"],
+label,
+nav,
+header,
+kbd {
+  user-select: none;
+  cursor: default;
+}
+
+/* One focus ring for everything, shown only for the keyboard. */
+:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+/* Controls ease between states; rows and options don't, so moving the selection stays instant. */
+button,
+a,
+input,
+textarea,
+select {
+  transition: var(--transition-control);
+}
+
+/* Code never joins characters into ligatures. */
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+}
+
+/* Numbers that line up: counts, times, sizes. */
+.tabular,
+kbd,
+time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The title bar's place on screens without the header, such as signing in: it drags the window. */
+.title-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--header);
+  -webkit-app-region: drag;
+}
+
+/* A control's tooltip: its name, then its key as caps, and a note under them. See Tooltips.tsx. */
+.tooltip {
+  position: fixed;
+  inset: 0 auto auto 0;
+  margin: 0;
+  max-width: 280px;
+  z-index: var(--layer-tooltip);
+  display: grid;
+  gap: var(--space-0-5);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-6);
+  background: var(--bg-popover);
+  color: var(--fg);
+  box-shadow: var(--shadow-popover);
+  font: var(--type-small);
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}
+
+.tooltip-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--space-5);
+}
+
+/* Caps a little shorter than a button's, on the popover's surface. */
+.tooltip-keys {
+  --kbd-h: var(--space-4);
+}
+
+.tooltip-note {
+  padding-bottom: var(--space-0-5);
+  color: var(--fg-muted);
+}

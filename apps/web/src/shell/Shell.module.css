@@ -1,0 +1,338 @@
+.window {
+  /* Layout widths, not on the spacing scale. */
+  --sidebar: 320px;
+  height: 100%;
+  display: grid;
+  grid-template-rows: var(--header) minmax(0, 1fr);
+  grid-template-columns: var(--sidebar) minmax(0, 1fr);
+  background: var(--bg-chrome);
+  overflow: hidden;
+}
+
+.window[data-diff="true"] {
+  grid-template-columns: var(--sidebar) minmax(0, 1fr) clamp(480px, 48vw, 960px);
+}
+
+/* Hidden, the sidebar takes no column at all. */
+.window[data-folded="true"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.window[data-folded="true"][data-diff="true"] {
+  grid-template-columns: minmax(0, 1fr) clamp(480px, 48vw, 960px);
+}
+
+/* The title bar. Electron drags the window from it; anything clickable in it opts out. On Linux the
+   window controls sit in its right end, as tall as it is (--header follows their height), and the
+   titlebar-area variables keep that end free. Nothing below it reaches up: the panels draw their
+   edges inside themselves, so no hairline or shadow runs under the controls. */
+.header {
+  /* The space the window controls take on the right, which the OS reports. */
+  --titlebar-inset: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw));
+  height: var(--header);
+  box-sizing: border-box;
+  /* The traffic lights on macOS, which have no set width we can read. */
+  --traffic-lights: 80px;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0 var(--titlebar-inset) 0 var(--space-2);
+  color: var(--fg-secondary);
+  -webkit-app-region: drag;
+  user-select: none;
+}
+
+/* The traffic lights. */
+.header[data-mac="true"] {
+  padding-left: var(--traffic-lights);
+}
+
+.lead {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-0-5);
+  padding-right: var(--space-3);
+}
+
+/* Beside the sidebar, the place starts where the main area does. */
+.lead[data-folded="false"] {
+  width: calc(var(--sidebar) - var(--space-2));
+  box-sizing: border-box;
+}
+
+.header[data-mac="true"] .lead[data-folded="false"] {
+  width: calc(var(--sidebar) - var(--traffic-lights));
+}
+
+.brand {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding-left: var(--space-1-5);
+  color: var(--fg);
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-14);
+  letter-spacing: -0.01em;
+}
+
+/* Only the title-bar behaviour is left: IconButton draws the rest. */
+.headerButton {
+  -webkit-app-region: no-drag;
+}
+
+.where {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+  padding-left: var(--space-1);
+  font-size: var(--text-13);
+  white-space: nowrap;
+}
+
+.place {
+  flex: none;
+  color: var(--fg-muted);
+}
+
+.slash {
+  color: var(--fg-disabled);
+}
+
+.here {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--fg);
+  font-weight: var(--weight-medium);
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  color: var(--fg-secondary);
+}
+
+/* The bottom row: the account's avatar at the start, Settings at the end, both centred on one line. */
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(var(--control-h) + 2 * var(--space-3));
+  padding: 0 var(--space-3) 0 var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+/* Only layout is left: IconButton draws itself. */
+.iconButton {
+  flex: none;
+}
+
+.avatarButton {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+
+/* Signed in for this session only: a dot on the avatar, explained in its menu. */
+.avatarButton[data-warn="true"]::after {
+  content: "";
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--warning);
+  box-shadow: 0 0 0 var(--focus-width) var(--bg-chrome);
+}
+
+.avatarButton:hover {
+  background: var(--bg-hover);
+  color: var(--fg);
+}
+
+.avatarButton:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* Like a menu's items: the keyboard's place is the highlight, not a ring. */
+.menuItem:focus-visible {
+  outline: none;
+  background: var(--bg-hover);
+  color: var(--fg);
+}
+
+.avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  background: var(--bg-neutral);
+  flex: none;
+}
+
+/* The account menu: a small dialog above the avatar. */
+.accountMenu {
+  position: fixed;
+  inset: auto auto calc(var(--control-h) + 2 * var(--space-3) + var(--space-1)) var(--space-3);
+  width: 280px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-8);
+  background: var(--bg-popover);
+  color: var(--fg);
+  box-shadow: var(--shadow-popover);
+}
+
+.accountMenu::backdrop {
+  background: transparent;
+}
+
+.accountMenu:focus-visible {
+  outline: none;
+}
+
+.menu {
+  display: grid;
+}
+
+.menuWho {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+}
+
+.menuWho .avatar {
+  width: 32px;
+  height: 32px;
+}
+
+.who {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+
+.login {
+  font-size: var(--text-13);
+  font-weight: var(--weight-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.via {
+  color: var(--fg-muted);
+  font-size: var(--text-12);
+  line-height: var(--text-12-lh);
+}
+
+.via[data-warn="true"] {
+  color: var(--warning);
+}
+
+.menuNote {
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-3);
+  color: var(--fg-muted);
+  font-size: var(--text-12);
+  line-height: var(--text-12-lh);
+}
+
+.menuItems {
+  display: grid;
+  gap: var(--space-0-5);
+  padding: var(--space-1-5);
+  border-top: 1px solid var(--border);
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--row-h);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-4);
+  background: transparent;
+  color: var(--fg-secondary);
+  font: var(--type-body);
+  text-align: left;
+  cursor: pointer;
+}
+
+.menuLabel {
+  flex: 1;
+  min-width: 0;
+}
+
+.menuItem:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--fg);
+}
+
+.menuItem:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.panel {
+  margin: 0 var(--space-2) var(--space-2) 0;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-12);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.window[data-folded="true"] .panel {
+  margin-left: var(--space-2);
+}
+
+.overview {
+  margin: auto;
+  max-width: 460px;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: var(--space-2);
+}
+
+.title {
+  margin: 0;
+  color: var(--fg-secondary);
+  font: var(--type-heading);
+}
+
+.overviewLead {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--text-14);
+  line-height: var(--text-14-lh);
+}
+
+/* Layout only: Button draws itself. */
+.button {
+  margin-top: var(--space-4);
+}
