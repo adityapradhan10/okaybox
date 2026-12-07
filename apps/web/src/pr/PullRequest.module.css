@@ -1,0 +1,437 @@
+.screen {
+  container-type: inline-size;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.newCommits {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-5);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-sunken);
+  font-size: var(--text-13);
+  color: var(--fg-muted);
+  flex: none;
+}
+
+.scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  /* Room for the scrollbar on every tab, so the column doesn't shift when one is short. */
+  scrollbar-gutter: stable;
+  padding: var(--space-8) var(--space-10) var(--space-10);
+}
+
+.col {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+/* The title, and the PR's actions at its right, on its first line. */
+.titleRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-0-5);
+}
+
+.title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-24);
+  line-height: var(--text-24-lh);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.024em;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1-5) var(--space-2);
+  margin-top: var(--space-2);
+  font-size: var(--text-13);
+  line-height: 18px;
+  color: var(--fg-muted);
+}
+
+.who {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+
+.strong {
+  color: var(--fg);
+}
+
+.dot,
+.subtle {
+  color: var(--fg-muted);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+}
+
+.add {
+  color: var(--success);
+}
+
+.del {
+  color: var(--danger);
+}
+
+.card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-12);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-none);
+  overflow: hidden;
+}
+
+.glyph {
+  display: inline-flex;
+  color: var(--fg-muted);
+}
+
+.section {
+  margin-top: var(--space-8);
+}
+
+.number {
+  color: var(--fg-muted);
+  font-weight: var(--weight-regular);
+}
+
+/* Open, Draft, Merged or Closed. */
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-full);
+  font: var(--type-caption);
+}
+
+.state[data-tone="success"] {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.state[data-tone="muted"] {
+  background: var(--bg-neutral);
+  color: var(--fg-muted);
+}
+
+.state[data-tone="info"] {
+  background: var(--info-bg);
+  color: var(--info);
+}
+
+.state[data-tone="danger"] {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.branches {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.branch {
+  max-width: 240px;
+  padding: 0 var(--space-1-5);
+  border-radius: var(--radius-4);
+  background: var(--info-bg);
+  color: var(--info);
+  font: var(--type-code);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tabs {
+  margin-top: var(--space-5);
+}
+
+.description {
+  padding: var(--space-4) var(--space-5);
+}
+
+.description > p {
+  margin: 0;
+}
+
+.commit {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  font: var(--type-body);
+}
+
+.commit + .commit {
+  border-top: 1px solid var(--border);
+}
+
+.headline {
+  color: var(--fg);
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.headline:hover {
+  text-decoration: underline;
+}
+
+.sha {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--fg-muted);
+}
+
+.heading {
+  margin: 0 0 var(--space-3);
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--text-16);
+  line-height: var(--text-16-lh);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.014em;
+}
+
+.headingAction {
+  margin-left: auto;
+}
+
+.heading > span {
+  color: var(--fg-muted);
+  font-size: var(--text-14);
+  font-weight: var(--weight-regular);
+  letter-spacing: 0;
+}
+
+.lead {
+  margin: 0;
+  font-size: var(--text-14);
+  line-height: var(--text-14-lh);
+}
+
+ol.card {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.links {
+  margin: var(--space-3) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1-5);
+  font-size: var(--text-13);
+  line-height: 18px;
+  color: var(--fg-muted);
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-underline-offset: var(--space-0-5);
+  cursor: pointer;
+}
+
+/* A row: the viewed toggle, then the button that opens the file's diff. */
+.file {
+  display: flex;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 37px;
+}
+
+.file:hover,
+.file[data-current="true"] {
+  background: var(--bg-hover);
+}
+
+.file[data-current="true"] {
+  background-image: linear-gradient(
+    to right,
+    var(--accent) 0 var(--focus-width),
+    transparent var(--focus-width)
+  );
+}
+
+.viewed,
+.open {
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  font-size: var(--text-13);
+}
+
+.viewed {
+  flex: none;
+  width: 46px;
+  padding: 0 var(--space-3) 0 var(--space-4);
+}
+
+.open {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 90px 80px;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-2) var(--space-4) var(--space-2) 0;
+}
+
+.viewed:focus-visible,
+.open:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: calc(-1 * var(--focus-width));
+}
+
+.viewed:hover .glyph {
+  color: var(--fg);
+}
+
+.viewedError {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-13);
+  color: var(--danger);
+}
+
+.file + .file {
+  border-top: 1px solid var(--border);
+}
+
+.path {
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.file[data-viewed="true"] .path {
+  color: var(--fg-muted);
+}
+
+.file[data-viewed="true"] .glyph {
+  color: var(--success);
+}
+
+/* A folder in the Files tree: its chevron where a file's viewed mark is. */
+.file[data-folder] .open {
+  padding-left: var(--space-4);
+}
+
+.folderName {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-width: 0;
+  color: var(--fg-secondary);
+}
+
+.right {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.notice {
+  margin: var(--space-6) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-8);
+  background: var(--bg-sunken);
+  font-size: var(--text-13);
+  color: var(--fg-muted);
+}
+
+.skeleton {
+  margin-top: var(--space-6);
+  height: 64px;
+  border-radius: var(--radius-12);
+  background: var(--bg-sunken);
+}
+
+.dialog {
+  width: min(760px, calc(100vw - 64px));
+  max-height: calc(100vh - 96px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-12);
+  background: var(--bg-popover);
+  color: var(--fg);
+  box-shadow: var(--shadow-dialog);
+}
+
+.dialog::backdrop {
+  background: var(--bg-scrim);
+}
+
+.dialogBar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-5);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-popover);
+}
+
+/* Beside the diff in a small window. */
+@container (max-width: 560px) {
+  .scroll {
+    padding: var(--space-6) var(--space-5) var(--space-8);
+  }
+
+  /* The actions go under the title. */
+  .titleRow {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .open {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .open > .subtle {
+    display: none;
+  }
+}

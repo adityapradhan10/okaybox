@@ -1,0 +1,187 @@
+.panel {
+  margin: 0 var(--space-2) var(--space-2) 0;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-12);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 52px;
+  padding: 0 var(--space-2) 0 var(--space-4);
+  border-bottom: 1px solid var(--border);
+  flex: none;
+}
+
+.path {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: var(--type-code);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.count {
+  flex: none;
+  font-size: var(--text-13);
+  color: var(--fg-muted);
+}
+
+.threadHead:focus-visible,
+.threadLink:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-0-5);
+  height: 40px;
+  padding: 0 var(--space-2) 0 var(--space-4);
+  border-top: 1px solid var(--border);
+  color: var(--fg-muted);
+  font-size: var(--text-13);
+  flex: none;
+  /* Stays at the bottom while the diff loads. */
+  margin-top: auto;
+}
+
+.group {
+  margin-left: var(--space-3);
+}
+
+.end {
+  margin-left: auto;
+}
+
+.notice {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-13);
+  color: var(--fg-muted);
+}
+
+.problem {
+  padding: 0 var(--space-4);
+}
+
+/* The library's rows live in shadow roots, which these variables reach. */
+.code {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  /* Its size never comes from its rows. Without this, moving the diff lays out the whole window. */
+  contain: strict;
+  --diffs-font-family: var(--font-mono);
+  --diffs-font-size: var(--text-12);
+  --diffs-line-height: var(--text-13-lh);
+  /* No coding ligatures: every character reads as typed. */
+  --diffs-font-features: "liga" 0, "calt" 0;
+}
+
+.code:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: calc(-1 * var(--focus-offset));
+}
+
+/* Its height is HEADER_HEIGHT in DiffView.tsx. */
+.fileHeader {
+  box-sizing: border-box;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-sunken);
+  color: var(--fg);
+}
+
+.size {
+  flex: none;
+  font: var(--type-code);
+}
+
+.add {
+  color: var(--success);
+}
+
+.del {
+  color: var(--danger);
+}
+
+/* The same card as a draft in the diff (review/Review.module.css .inline). */
+.thread {
+  margin: var(--space-1-5) var(--space-4) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-8);
+  background: var(--bg-raised);
+  color: var(--fg-secondary);
+  font: var(--type-body);
+  white-space: normal;
+}
+
+.threadHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-4);
+  cursor: pointer;
+}
+
+.strong {
+  color: var(--fg);
+  font-weight: var(--weight-medium);
+}
+
+.status {
+  margin-left: auto;
+  font-size: var(--text-12);
+  color: var(--warning);
+}
+
+.status[data-resolved="true"] {
+  color: var(--fg-muted);
+}
+
+.comment {
+  margin: var(--space-1) 0 var(--space-2);
+  color: var(--fg-secondary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.suggested {
+  margin: var(--space-1) 0 var(--space-2);
+  padding: var(--space-1-5) var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-8);
+  background: var(--bg-sunken);
+  font: var(--type-code);
+  overflow: auto;
+}
+
+.suggested:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: calc(-1 * var(--focus-offset));
+}
+
+.threadLink {
+  color: var(--fg-accent);
+  font: var(--type-small);
+  text-decoration: none;
+}
+
+.threadLink:hover {
+  text-decoration: underline;
+}

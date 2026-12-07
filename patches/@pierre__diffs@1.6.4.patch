@@ -1,0 +1,76 @@
+diff --git a/dist/utils/renderDiffWithHighlighter.js b/dist/utils/renderDiffWithHighlighter.js
+index a067dd165f11393427e1891533eb6537621a2cf9..e8cbbd64019eb4b2992a0b04e841f4573cdfb9e6 100644
+--- a/dist/utils/renderDiffWithHighlighter.js
++++ b/dist/utils/renderDiffWithHighlighter.js
+@@ -173,12 +173,32 @@ function pushWordLineDecorations(lineDiff, { deletionLineIndex, additionLineInde
+ 		spanLength: additionEnd - additionStart
+ 	}));
+ }
++// okaybox patch: a pair of lines sharing under a third of their
++// non-space text shows as whole changed lines, and the word diff gives up after 64 edits.
++// Drop it once upstream ships a similarity option, or the sub-line decoration API we could
++// feed our own ranges to (pierrecomputer/pierre#884).
++const MIN_SHARED_TEXT = 1 / 3;
++const MAX_WORD_EDITS = 64;
++function sharedTextRatio(lineDiff) {
++	let shared = 0;
++	let total = 0;
++	for (const { value, added, removed } of lineDiff) {
++		const length = value.replace(/\s+/g, "").length;
++		if (added || removed) total += length;
++		else {
++			shared += 2 * length;
++			total += 2 * length;
++		}
++	}
++	return total === 0 ? 1 : shared / total;
++}
+ function computeLineDiffDecorations({ deletionLine, additionLine, deletionLineIndex, additionLineIndex, deletionDecorations, additionDecorations, lineDiffType, maxLineDiffLength }) {
+ 	if (deletionLine == null || additionLine == null || lineDiffType === "none") return;
+ 	deletionLine = cleanLastNewline(deletionLine);
+ 	additionLine = cleanLastNewline(additionLine);
+ 	if (deletionLine.length > maxLineDiffLength || additionLine.length > maxLineDiffLength) return;
+-	const lineDiff = lineDiffType === "char" ? diffChars(deletionLine, additionLine) : diffWordsWithSpace(deletionLine, additionLine);
++	const lineDiff = lineDiffType === "char" ? diffChars(deletionLine, additionLine) : diffWordsWithSpace(deletionLine, additionLine, { maxEditLength: MAX_WORD_EDITS });
++	if (lineDiff === void 0 || sharedTextRatio(lineDiff) < MIN_SHARED_TEXT) return;
+ 	if (lineDiffType === "word-line") {
+ 		pushWordLineDecorations(lineDiff, {
+ 			deletionLineIndex,
+diff --git a/dist/worker/worker.js b/dist/worker/worker.js
+index 649be66f3942831d9c7a6665bfaf7a4aca3c6e31..ecd7df20e412932972ca7803638735ae0e72f7aa 100644
+--- a/dist/worker/worker.js
++++ b/dist/worker/worker.js
+@@ -1742,12 +1742,32 @@ function pushWordLineDecorations(lineDiff, { deletionLineIndex, additionLineInde
+ 		spanLength: additionEnd - additionStart
+ 	}));
+ }
++// okaybox patch: a pair of lines sharing under a third of their
++// non-space text shows as whole changed lines, and the word diff gives up after 64 edits.
++// Drop it once upstream ships a similarity option, or the sub-line decoration API we could
++// feed our own ranges to (pierrecomputer/pierre#884).
++const MIN_SHARED_TEXT = 1 / 3;
++const MAX_WORD_EDITS = 64;
++function sharedTextRatio(lineDiff) {
++	let shared = 0;
++	let total = 0;
++	for (const { value, added, removed } of lineDiff) {
++		const length = value.replace(/\s+/g, "").length;
++		if (added || removed) total += length;
++		else {
++			shared += 2 * length;
++			total += 2 * length;
++		}
++	}
++	return total === 0 ? 1 : shared / total;
++}
+ function computeLineDiffDecorations({ deletionLine, additionLine, deletionLineIndex, additionLineIndex, deletionDecorations, additionDecorations, lineDiffType, maxLineDiffLength }) {
+ 	if (deletionLine == null || additionLine == null || lineDiffType === "none") return;
+ 	deletionLine = cleanLastNewline(deletionLine);
+ 	additionLine = cleanLastNewline(additionLine);
+ 	if (deletionLine.length > maxLineDiffLength || additionLine.length > maxLineDiffLength) return;
+-	const lineDiff = lineDiffType === "char" ? diffChars(deletionLine, additionLine) : diffWordsWithSpace(deletionLine, additionLine);
++	const lineDiff = lineDiffType === "char" ? diffChars(deletionLine, additionLine) : diffWordsWithSpace(deletionLine, additionLine, { maxEditLength: MAX_WORD_EDITS });
++	if (lineDiff === void 0 || sharedTextRatio(lineDiff) < MIN_SHARED_TEXT) return;
+ 	if (lineDiffType === "word-line") {
+ 		pushWordLineDecorations(lineDiff, {
+ 			deletionLineIndex,
