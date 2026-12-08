@@ -1,0 +1,191 @@
+[
+  {
+    "id": "astrocsrf/s1-claude-0",
+    "path": "packages/astro/src/core/app/origin-check.ts",
+    "side": "RIGHT",
+    "line": 50,
+    "endLine": 59,
+    "category": "correctness",
+    "title": "Cross-origin JSON/CORS requests now get 403 with no way to opt out except disabling the check",
+    "body": "Before this change, a cross-origin `POST` with `content-type: application/json` (or `octet-stream`) was allowed, because CORS preflight already protects it. Now any `Sec-Fetch-Site` value other than `same-origin` or `none` returns `true` regardless of content-type. A browser `fetch` from `app.example.com` (`same-site`) or from a partner origin (`cross-site`) to an Astro API route with CORS set up therefore gets a 403. Astro Actions are affected the same way, since `actions/handler.ts` calls this function too. Go's implementation accepts this because it offers `AddTrustedOrigin` and bypass patterns, but Astro has no equivalent; the only escape is `checkOrigin: false`, which removes all protection. The updated config docs (`config.ts:683`) also still say the check applies only with no `content-type` or a form-like one, which no longer matches the code. That makes this a silent breaking change shipped as a patch. To fix it, either keep the content-type gate (only block when the content-type is form-like or missing) or add a trusted-origins option."
+  },
+  {
+    "id": "caddy/s1-claude-0",
+    "path": "modules/caddyhttp/reverseproxy/reverseproxy.go",
+    "side": "RIGHT",
+    "line": 1085,
+    "endLine": 1090,
+    "category": "correctness",
+    "title": "Matched response is discarded even when no retry will happen",
+    "body": "The body is closed and the response turned into an error before anything checks whether another attempt is allowed. If retries are exhausted, `try_duration` has expired, no other upstream is available, or neither `lb_retries` nor `lb_try_duration` is set, the client doesn't get the upstream's response. It gets Caddy's error handling with only the status code, so the upstream body and headers are lost and `handle_response` never runs. With a header-based match on a 200, this produces `caddyhttp.Error(200, ...)`: a successful request, possibly already processed by the upstream, comes back as an error with none of its content. Consider checking whether a retry is permitted before discarding `res`, and otherwise proxying it normally."
+  },
+  {
+    "id": "caddy/s1-claude-1",
+    "path": "modules/caddyhttp/reverseproxy/reverseproxy.go",
+    "side": "RIGHT",
+    "line": 1076,
+    "endLine": 1080,
+    "category": "compatibility",
+    "title": "Existing request-only expression matchers now retry successful responses",
+    "body": "`retry_match` already accepted `expression` matchers, used to limit which requests are retried on transport errors, for example `expression method('POST')` or `expression path('/api*')`. Any set containing a `MatchExpression` is now also evaluated against every response, whether or not the expression references response data. Such a config now throws away every matching 200 and re-sends the request, which duplicates non-idempotent operations and finally returns an error once retries run out. Response evaluation should apply only to expressions that actually reference response placeholders, or be opted into some other way."
+  },
+  {
+    "id": "caddy/s1-claude-2",
+    "path": "modules/caddyhttp/reverseproxy/reverseproxy.go",
+    "side": "RIGHT",
+    "line": 1080,
+    "endLine": 1084,
+    "category": "correctness",
+    "title": "Unset `is_transport_error` makes CEL evaluation error on responses",
+    "body": "`http.reverse_proxy.is_transport_error` is only set inside `tryAgain`, so during response evaluation it resolves to CEL null, which is not treated as false by `||` or `&&`. `{rp.is_transport_error} || {rp.status_code} in [502, 503]` on a 200 evaluates `null || false` and returns \"no such overload\", so ordinary successful responses log errors. `{rp.is_transport_error} && method('PUT')` errors on every PUT response. The `break` then skips all later matcher sets, so a following set that should retry on 503 is never evaluated. Set the placeholder to `false` before this loop (`tryAgain` already overrides it to `true` for transport errors)."
+  },
+  {
+    "id": "caddy/s1-claude-3",
+    "path": "modules/caddyhttp/reverseproxy/reverseproxy.go",
+    "side": "RIGHT",
+    "line": 1315,
+    "endLine": 1321,
+    "category": "correctness",
+    "title": "Response placeholders are unset or stale during transport-error matching",
+    "body": "`status_code`, `status_text` and `header.*` are not cleared or defaulted for transport errors. On a first-attempt failure, `{rp.status_code}` is null, so `{rp.status_code} >= 500` raises a CEL type error. `AnyMatchWithError` then aborts, `tryAgain` returns false, and a later `{rp.is_transport_error} && method('PUT')` set is never reached. After an earlier response-based retry, the previous upstream's values remain. For example, a POST that got 503 and then hits a connection reset still matches `{rp.status_code} == 503` and is replayed, even though this attempt returned no response. Clear the response placeholders at the start of each attempt, and give `status_code` a non-null default such as 0."
+  },
+  {
+    "id": "caddy/s1-claude-4",
+    "path": "modules/caddyhttp/reverseproxy/reverseproxy.go",
+    "side": "RIGHT",
+    "line": 1307,
+    "category": "data loss",
+    "title": "Response-based retries replay an already consumed request body",
+    "body": "A response-based retry happens after the first upstream has typically read the request body. Unless `request_buffers` fully buffered it, `clonedReq.Body` is just an `io.NopCloser` around the original stream, which is not rewound between attempts. A POST or PUT that gets a matching 503 is therefore re-sent with an empty or partial body. This either fails with a Content-Length mismatch or, for chunked requests, can silently deliver truncated data to the next upstream. Response retries should be skipped when there is a body that can't be replayed."
+  },
+  {
+    "id": "caddy/s1-codex-0",
+    "path": "modules/caddyhttp/reverseproxy/reverseproxy.go",
+    "side": "RIGHT",
+    "line": 1060,
+    "endLine": 1065,
+    "category": "correctness",
+    "title": "Stale response placeholders affect transport-error retry matching",
+    "body": "The placeholders are cleared and replaced only after a successful round trip. If one upstream returns a matching 502/503 and the next upstream has a transport error, `tryAgain` evaluates the expression against the stale status and headers from the previous attempt, so an expression intended to retry only matching responses can retry the transport error too (and potentially continue across additional upstreams). Clear response placeholders before each round trip, including `status_code` and `status_text`, so failed attempts expose no prior response."
+  },
+  {
+    "id": "vitest/s1-claude-0",
+    "path": "packages/vitest/src/node/config/resolveConfig.ts",
+    "side": "RIGHT",
+    "line": 879,
+    "endLine": 881,
+    "category": "security",
+    "title": "Deprecated `browser.api` is ignored, so explicit allowWrite/allowExec restrictions are silently dropped",
+    "body": "`browser.isolate` and `browser.fileParallelism` both get a fallback that maps them onto the new top-level options, but `browser.api` only logs a deprecation and is then ignored. Take a user with `browser: { api: { allowWrite: false, allowExec: false } }`, or with a custom `browser.api.port`/`host`. `resolveApiServerConfig` only reads `config.api`, so on localhost the browser server now falls back to `allowWrite: true, allowExec: true` (CDP and snapshot/file writes become possible), and the port/host settings are lost. The message says the option is deprecated, but in practice it has been removed. Map `browser.api` onto `api` when `api` isn't set, the way `isolate` is handled."
+  },
+  {
+    "id": "vitest/s1-claude-1",
+    "path": "packages/vitest/src/node/plugins/browserLoader.ts",
+    "side": "RIGHT",
+    "line": 117,
+    "endLine": 122,
+    "category": "correctness",
+    "title": "Non-browser workspace project servers now listen on a port when they inherit `api`/`ui`",
+    "body": "`createClusterServer` is also used for workspace projects (resolveProjects.ts:966). It calls `server.listen(config.api.port)` whenever the project's resolved `api.port` is set. Before this PR, project servers were always forced to `middlewareMode: true` with `ws: false`. A project with `extends: true` under a root config that sets `test.api`/`test.ui` now resolves its own `api.port` through `VitestConfigServer`, so each project starts an extra HTTP server. With `strictPort` it fails with EADDRINUSE, because the root server already holds the port. Otherwise it binds the next ports, and with a non-localhost `api.host` it exposes them to the network. Only the root server should listen in the non-browser case."
+  },
+  {
+    "id": "vitest/s1-claude-2",
+    "path": "packages/vitest/src/node/create.ts",
+    "side": "RIGHT",
+    "line": 47,
+    "endLine": 55,
+    "category": "error handling",
+    "title": "Cursor stays hidden when config resolution throws",
+    "body": "The `Logger` constructor still writes HIDE_CURSOR on a TTY, but the cleanup listeners that write SHOW_CURSOR are now only registered in `setVitest`, which runs inside the `Vitest` constructor. If `resolveConfig` throws, for example on a config file syntax error, a project resolution error or the new provider-mismatch error, the error propagates before any `Vitest` exists. No cleanup is registered and `vitest.close()` is never called, so the user's terminal is left without a visible cursor."
+  },
+  {
+    "id": "astrocsrf/s2-claude-0",
+    "path": "packages/astro/src/core/app/origin-check.ts",
+    "side": "RIGHT",
+    "line": 50,
+    "endLine": 65,
+    "category": "correctness",
+    "title": "Cross-origin JSON/CORS requests are now rejected with 403, unlike before and unlike the docs",
+    "body": "The old code only blocked cross-origin unsafe requests whose content-type was form-like, or that had no content-type. Other cross-origin requests were left to CORS. Now any unsafe request with `Sec-Fetch-Site: cross-site`/`same-site` returns 403, and so does any request whose `Origin` differs from `url.origin`, whatever its content-type. That includes `POST` with `application/json` from an allowed CORS origin (for example, a frontend on `app.example.com` calling an Astro API on `api.example.com`). Go's version pairs this with `AddTrustedOrigin` and bypass patterns, but there is no allowlist here, so the only fix for affected users is to turn `checkOrigin` off completely. The updated config docs also still say the check only runs for requests with no content-type or a form content-type. This behavior change ships as a patch."
+  },
+  {
+    "id": "caddy/s2-claude-0",
+    "path": "modules/caddyhttp/reverseproxy/reverseproxy.go",
+    "side": "RIGHT",
+    "line": 1075,
+    "endLine": 1092,
+    "category": "correctness",
+    "title": "Existing request-only expression retry matchers now retry every response",
+    "body": "Before this PR, `lb_retry_match { expression `method('POST')` }` (or `{method} == 'PUT'`) was a valid config. It only meant \"allow retrying POST on transport errors\". Now any matcher set that contains a `MatchExpression` is run against every upstream response. Every successful POST response would then be closed and retried. Once retries run out, the client gets an error with the upstream status (e.g. 200) instead of the real response. Deciding by \"set contains an expression matcher\" doesn't tell request-only expressions apart from ones that reference `{rp.*}`. This contradicts the stated backward compatibility and breaks existing configs."
+  },
+  {
+    "id": "caddy/s2-claude-1",
+    "path": "modules/caddyhttp/reverseproxy/reverseproxy.go",
+    "side": "RIGHT",
+    "line": 1060,
+    "endLine": 1065,
+    "category": "correctness",
+    "title": "Stale response placeholders leak into later transport-error retry decisions",
+    "body": "The `status_code`, `status_text` and `header.*` placeholders are set for each response but never cleared after a response-triggered retry. Example: attempt 1 returns 502 and is retried, then attempt 2 hits a transport error. `tryAgain` then evaluates the retry expressions with `{rp.status_code}` still set to 502. A matcher like `{rp.status_code} in [502, 503]` matches, so a non-idempotent request (e.g. POST) gets retried after a transport error, which the user never asked for. Clear these placeholders before returning `retryableResponseError`, or before evaluating `tryAgain` for transport errors."
+  },
+  {
+    "id": "caddy/s2-claude-2",
+    "path": "modules/caddyhttp/reverseproxy/reverseproxy.go",
+    "side": "RIGHT",
+    "line": 1085,
+    "endLine": 1091,
+    "category": "data loss",
+    "title": "Response retries resend non-buffered request bodies after the first upstream consumed them",
+    "body": "Response-based retries apply to any method, so they typically hit POST/PUT requests. Unless `request_buffers` fully buffered the body, `clonedReq.Body` is just a NopCloser around the original stream. The first upstream has already read it by the time it responded. On retry, the next upstream gets an empty or truncated body: either silently (chunked encoding) or as a ContentLength mismatch transport error. One option is to skip response retries when the body can't be replayed."
+  },
+  {
+    "id": "caddy/s2-claude-3",
+    "path": "modules/caddyhttp/reverseproxy/reverseproxy.go",
+    "side": "RIGHT",
+    "line": 1085,
+    "endLine": 1091,
+    "category": "correctness",
+    "title": "Upstream response is discarded even when no retry is possible",
+    "body": "The response is closed and turned into an error without checking whether another attempt is allowed: retries exhausted, `try_duration` elapsed, or no retries configured. On the last attempt the client gets a bare `caddyhttp.Error(status)` with no upstream headers or body. For header-based matches on 2xx responses (e.g. `X-Upstream-Retry: true` on a 200), the client gets an empty error response with status 200 instead of the upstream's actual response."
+  },
+  {
+    "id": "caddy/s2-codex-0",
+    "path": "modules/caddyhttp/reverseproxy/reverseproxy.go",
+    "side": "RIGHT",
+    "line": 1313,
+    "endLine": 1318,
+    "category": "correctness",
+    "title": "Clear stale response placeholders before matching transport errors",
+    "body": "If an upstream first returns a matching response and the next upstream then fails during transport, `{rp.status_code}` and `{rp.header.*}` still contain the previous response. A status-based expression can therefore match the transport error too, causing extra retries (including for POST requests) even though no response was received from that attempt."
+  },
+  {
+    "id": "vitest/s2-claude-0",
+    "path": "packages/vitest/src/node/create.ts",
+    "side": "RIGHT",
+    "line": 65,
+    "endLine": 67,
+    "category": "correctness",
+    "title": "With --ui --open, the UI tab opens twice, and opens again on every restart",
+    "body": "`resolveConfig` now sets `rootViteConfig.server.open` before the server is created. Vite's `server.listen()` opens the browser itself when `config.server.open` is set and `isRestart` is false, and `createClusterServer` calls `listen(port)` with no restart flag. So with `ui` and `open` on, the tab opens once inside `listen` and a second time from the explicit `vitest.vite.openBrowser()` here. Restarts are affected too: a config change or a project filter change runs `_restart` → `createClusterServer` → `listen()`, which opens yet another tab each time. Before this PR, `open` was assigned after `listen()`, and restarts went through Vite's own restart, which passes `isRestart` as true. Removing this explicit call fixes the startup duplicate. Stopping the extra tab on restart also needs `isRestart` passed to `listen` during `_restart`, or `server.open` cleared before listening."
+  },
+  {
+    "id": "vitest/s2-claude-1",
+    "path": "packages/vitest/src/node/logger.ts",
+    "side": "RIGHT",
+    "line": 53,
+    "endLine": 58,
+    "category": "error handling",
+    "title": "Cursor stays hidden when config resolution fails",
+    "body": "The `Logger` constructor still writes `HIDE_CURSOR` to a TTY, but the exit and signal listeners that write `SHOW_CURSOR` are now registered only in `setVitest`. `createVitest` builds the logger, then calls `resolveConfig` outside the try/catch, before any `Vitest` instance exists. If resolution throws (a bad config file, mixed browser providers, the removed `test.workspace` option, and so on), `setVitest` is never called and nothing restores the cursor on exit. The user's terminal is left with the cursor hidden. Before this PR the listeners were registered in the constructor. Calling `resolveConfig` without a harness hits the same problem, because it creates a default `new Logger()`."
+  },
+  {
+    "id": "vitest/s2-codex-0",
+    "path": "packages/browser/src/node/plugins/pluginContext.ts",
+    "side": "RIGHT",
+    "line": 47,
+    "endLine": 48,
+    "category": "correctness",
+    "title": "Preview userEvent is disabled when provider initialization races context generation",
+    "body": "The surrounding comment acknowledges that `child.provider` can be undefined before the first page opens, but this value is still passed to `getUserEventImport`. For the preview provider that makes the generated module use `undefined` instead of importing `@testing-library/user-event`, so `server.userEvent` no longer works when the context module is transformed during that race."
+  }
+]
