@@ -1,0 +1,423 @@
+.top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.top > h2 {
+  margin: 0;
+}
+
+.actions {
+  margin-left: auto;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+.intro {
+  margin: 0;
+  padding: var(--space-4);
+  font-size: var(--text-13);
+  line-height: var(--text-13-lh);
+  color: var(--fg-muted);
+}
+
+.hint {
+  margin: var(--space-3) var(--space-0-5) 0;
+  font-size: var(--text-13);
+  line-height: var(--text-13-lh);
+  color: var(--fg-muted);
+}
+
+/* The picker */
+
+.anchor {
+  position: relative;
+}
+
+.picker {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + var(--space-1-5));
+  right: 0;
+  width: min(420px, 80cqw);
+  border-radius: var(--radius-8);
+  background: var(--bg-popover);
+  box-shadow: var(--shadow-popover);
+  overflow: hidden;
+  scroll-margin: var(--space-3);
+}
+
+.picker:focus-visible {
+  outline: none;
+}
+
+.pick {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  cursor: pointer;
+}
+
+.option {
+  border-bottom: 1px solid var(--border);
+}
+
+.pick[aria-disabled="true"] {
+  cursor: default;
+}
+
+/* The whole option, limit included, shows the pointer; the checkbox shows what's chosen. */
+.option:has(> .pick[aria-disabled="false"]:hover) {
+  background: var(--bg-hover);
+}
+
+.pick:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: calc(var(--focus-offset) * -1);
+}
+
+.box {
+  display: grid;
+  place-items: center;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-4);
+  color: var(--fg-on-accent);
+}
+
+.pick[aria-disabled="true"] .box {
+  opacity: 0.4;
+}
+
+.pick[aria-checked="true"] .box {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--fg-on-accent);
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--type-title);
+  font-weight: var(--weight-medium);
+}
+
+.state,
+.note {
+  font-size: var(--text-13);
+  line-height: var(--text-13-lh);
+  color: var(--fg-muted);
+}
+
+/* Lined up with the reviewer's name: the row's padding, the box and the gap. */
+.limit {
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-3) var(--space-10);
+  font-size: var(--text-13);
+  line-height: var(--text-13-lh);
+  color: var(--warning);
+}
+
+.note {
+  margin: 0;
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.note.bad {
+  color: var(--danger);
+}
+
+.pickerBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-13);
+}
+
+/* Runs */
+
+.run {
+  display: grid;
+  grid-template-columns: 16px 110px minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+}
+
+.run + .run {
+  border-top: 1px solid var(--border);
+}
+
+.runGlyph {
+  display: inline-flex;
+  justify-content: center;
+  color: var(--fg-muted);
+  font-size: var(--text-13);
+  text-align: center;
+}
+
+.run[data-status="done"] .runGlyph {
+  color: var(--success);
+}
+
+.run[data-status="failed"] .runGlyph {
+  color: var(--danger);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .run[data-status="running"] .runGlyph svg {
+    animation: spin 1s linear infinite;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.said {
+  min-width: 0;
+  font-size: var(--text-13);
+  line-height: var(--text-13-lh);
+  color: var(--fg-muted);
+  overflow-wrap: anywhere;
+}
+
+.time {
+  margin-right: var(--space-1-5);
+  font: var(--type-code);
+  color: var(--fg-muted);
+}
+
+.output,
+.skipped,
+.suggestion {
+  margin: var(--space-2) 0 var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-8);
+  background: var(--bg-sunken);
+  overflow: auto;
+}
+
+.output,
+.skipped {
+  grid-column: 1 / -1;
+  max-height: 240px;
+  padding: var(--space-2) var(--space-3);
+}
+
+.output {
+  font: var(--type-code);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.skipped {
+  list-style: none;
+  font-size: var(--text-13);
+}
+
+.skipped li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-0-5) 0;
+  white-space: nowrap;
+}
+
+.output:focus-visible,
+.skipped:focus-visible,
+.suggestion:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: calc(var(--focus-offset) * -1 + 1px);
+}
+
+/* Drafts */
+
+.drafts {
+  margin-top: var(--space-4);
+}
+
+.hidden {
+  margin-top: var(--space-2);
+  background: transparent;
+  box-shadow: var(--shadow-none);
+}
+
+.draft {
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  scroll-margin: var(--space-3);
+}
+
+.draft + .draft {
+  border-top: 1px solid var(--border);
+}
+
+.draft[aria-current="true"] {
+  background: var(--bg-hover);
+  background-image: linear-gradient(
+    to right,
+    var(--accent) 0 var(--focus-width),
+    transparent var(--focus-width)
+  );
+  box-shadow: var(--shadow-none);
+}
+
+.draft:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: calc(var(--focus-offset) * -1);
+}
+
+.draftTop {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.draftTitle {
+  flex: 1;
+  min-width: 0;
+  font: var(--type-title);
+  overflow-wrap: anywhere;
+}
+
+.body {
+  margin: var(--space-1-5) 0 0;
+  font: var(--type-body);
+  color: var(--fg-muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.body code,
+.draftTitle code,
+.said code,
+.state code {
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  color: var(--fg);
+}
+
+.suggestion {
+  padding: var(--space-1-5) 0;
+  font: var(--type-code);
+}
+
+.suggestion > span {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  box-sizing: border-box;
+  padding: 0 var(--space-3);
+}
+
+.suggestion > [data-kind="deleted"] {
+  background: var(--danger-bg);
+}
+
+.suggestion > [data-kind="added"] {
+  background: var(--success-bg);
+}
+
+.draftBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin-top: var(--space-2);
+  font-size: var(--text-13);
+  line-height: var(--text-13-lh);
+}
+
+.place {
+  min-width: 0;
+  font: var(--type-code);
+  overflow-wrap: anywhere;
+}
+
+.editor {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+/* Beside the diff in a small window. */
+@container (max-width: 560px) {
+  .run {
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+  }
+
+  .said {
+    grid-column: 2 / -1;
+    grid-row: 2;
+  }
+}
+
+/* Inline in the diff, below the lines a draft or comment is on */
+
+.inline {
+  margin: var(--space-1-5) var(--space-4) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-8);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-none);
+  font: var(--type-body);
+  white-space: normal;
+  overflow: hidden;
+}
+
+.composer {
+  padding: var(--space-3) var(--space-4);
+}
+
+.error {
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--text-13);
+  line-height: var(--text-13-lh);
+}
+
+/* The compare view */
+
+/* The compare view's reviewers, over the drafts. */
+.tabs {
+  display: flex;
+  margin-top: var(--space-4);
+}
+
+.tabs + .drafts {
+  margin-top: var(--space-2);
+}
+
+.chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.wording {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-8);
+  background: var(--bg-sunken);
+}
+
+.source + .source {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
