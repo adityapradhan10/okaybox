@@ -1,0 +1,46 @@
+.group {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-3);
+}
+
+.card {
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-12);
+  background-color: var(--bg-raised);
+  color: var(--fg-secondary);
+  font: var(--type-label);
+  text-align: center;
+}
+
+.card:hover {
+  border-color: var(--border-input);
+  color: var(--fg);
+}
+
+/* The chosen card: the accent ring, drawn inside so the grid doesn't move. */
+.card[aria-checked="true"] {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-selected);
+  background-color: var(--bg-selected);
+  color: var(--fg);
+}
+
+.card:focus-visible {
+  outline-offset: var(--focus-offset);
+}
+
+.picture {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-8);
+}
+
+.label {
+  padding-bottom: var(--space-1);
+}

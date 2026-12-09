@@ -1,0 +1,47 @@
+/* Off: an outlined track (3:1 against the surface) with a muted thumb. On: the accent, thumb right. */
+.switch {
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  width: var(--switch-w);
+  height: var(--switch-h);
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-full);
+  background-color: var(--bg-sunken);
+}
+
+.switch:hover:not(:disabled) {
+  border-color: var(--border-input-hover);
+}
+
+.thumb {
+  position: absolute;
+  top: var(--space-0-5);
+  left: var(--space-0-5);
+  width: var(--switch-thumb);
+  height: var(--switch-thumb);
+  border-radius: var(--radius-full);
+  background-color: var(--fg-muted);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.switch[aria-checked="true"] {
+  border-color: var(--accent);
+  background-color: var(--accent);
+}
+
+.switch[aria-checked="true"]:hover:not(:disabled) {
+  border-color: var(--accent-hover);
+  background-color: var(--accent-hover);
+}
+
+.switch[aria-checked="true"] .thumb {
+  background-color: var(--fg-on-accent);
+  transform: translateX(var(--switch-travel));
+}
+
+.switch:disabled {
+  opacity: 0.5;
+}

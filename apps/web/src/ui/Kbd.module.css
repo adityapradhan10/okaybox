@@ -1,0 +1,19 @@
+/* Key caps. A parent sets --kbd-h, --kbd-bg and --kbd-fg to fit its own surface. */
+.keys {
+  display: inline-flex;
+  flex: none;
+  gap: var(--space-0-5);
+}
+
+.cap {
+  box-sizing: border-box;
+  min-width: var(--kbd-h, var(--space-5));
+  height: var(--kbd-h, var(--space-5));
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-4);
+  background-color: var(--kbd-bg);
+  color: var(--kbd-fg);
+  font: var(--type-caption);
+  line-height: var(--kbd-h, var(--space-5));
+  text-align: center;
+}

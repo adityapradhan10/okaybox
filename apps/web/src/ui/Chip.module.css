@@ -1,0 +1,53 @@
+.chip {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  max-width: 100%;
+  height: var(--control-h-sm);
+  padding: 0 var(--space-0-5) 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background-color: var(--bg-active);
+  color: var(--fg-secondary);
+  font: var(--type-small);
+}
+
+.name {
+  flex: none;
+  color: var(--fg-muted);
+}
+
+.value {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.remove {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-5);
+  height: var(--space-5);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--fg-muted);
+  cursor: pointer;
+  transition: var(--transition-control);
+}
+
+.remove:hover {
+  background-color: var(--bg-hover);
+  color: var(--fg);
+}
+
+.remove:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: 0;
+}

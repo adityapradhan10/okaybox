@@ -1,0 +1,271 @@
+/* Design tokens: the only file where raw colours, sizes and shadows live (stylelint holds every other
+   stylesheet to var(--…)). Three layers:
+     1. Primitives: scales with no meaning (gray-900, space-3, text-13).
+     2. Semantic roles: what screens use (--bg-raised, --fg-muted, --border, --accent). Each says
+        where it goes; a surface takes the role that names it, never a look-alike.
+     3. Component tokens: the few sizes shared components agree on (--control-h, --row-h).
+   Screens read layers 2 and 3. Colours are hex; each role picks its light and dark value with
+   light-dark(), so a subtree can switch theme with `data-theme` (the dev gallery shows both). The
+   window follows Settings → Appearance through prefers-color-scheme, which main sets. Dark is the
+   designed theme; light mirrors it. Both meet WCAG 2.2 AA: the ratios each role keeps are in its
+   comment. */
+
+:root {
+  /* ── 1. Primitives ───────────────────────────────────────────────────────────── */
+
+  /* Zinc neutrals, light to dark. Each step names its place on the scale, not a use. */
+  --gray-0: #ffffff;
+  --gray-50: #f6f6f7;
+  --gray-75: #ececef;
+  --gray-100: #e4e4e7;
+  --gray-150: #e2e2e6;
+  --gray-200: #d4d4d8;
+  --gray-400: #a1a1aa;
+  --gray-450: #8c8c95;
+  --gray-500: #7c7c86;
+  --gray-550: #6f6f78;
+  --gray-600: #66666f;
+  --gray-650: #61616a;
+  --gray-700: #5c5c64;
+  --gray-750: #3f3f46;
+  --gray-800: #2c2c31;
+  --gray-825: #27272a;
+  --gray-850: #232328;
+  --gray-860: #222227;
+  --gray-875: #1c1c20;
+  --gray-900: #18181b;
+  --gray-925: #141417;
+  --gray-950: #101012;
+  --gray-975: #0c0c0e;
+  --gray-ink: #17171a;
+  --gray-paper: #f4f4f5;
+  --gray-paper-2: #d4d4d8;
+  --gray-mist: #9a9aa3;
+
+  /* The one accent. Fills carry a white label at 4.5:1 or more in both themes. */
+  --blue-fill-light: #2457d6;
+  --blue-fill-light-hover: #1d48b8;
+  --blue-fill-dark: #2563eb;
+  --blue-fill-dark-hover: #1e50d4;
+  --blue-text-light: #1f4fc4;
+  --blue-text-dark: #6ea3f9;
+  --blue-ring-dark: #4b8df7;
+  --blue-tint-light: #d9e4fb;
+  --blue-tint-light-2: #d2defa;
+  --blue-tint-light-3: #e6eefc;
+  --blue-tint-dark: #1d2a48;
+  --blue-tint-dark-2: #213058;
+  --blue-tint-dark-3: #18233a;
+
+  /* Status. Text colours read at 4.5:1 or more on their own tint and on every surface. */
+  --green-text-light: #157a3a;
+  --green-text-dark: #4ade80;
+  --green-tint-light: #e5f5ea;
+  --green-tint-dark: #12261a;
+  --orange-text-light: #a84a0a;
+  --orange-text-dark: #fb923c;
+  --orange-tint-light: #fdf0e1;
+  --orange-tint-dark: #2c1b0c;
+  --red-text-light: #c02020;
+  --red-text-dark: #f87171;
+  --red-fill: #c42121;
+  --red-tint-light: #fdeaea;
+  --red-tint-dark: #2e1517;
+  --black-a12: #0000001f;
+  --black-a20: #00000033;
+  --black-a40: #00000066;
+  --black-a55: #0000008c;
+
+  /* Spacing, on a 4px grid. The name is the step, the comment the size. */
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-1-5: 6px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* Type: size / line height. 13 is the body. */
+  --text-11: 11px;
+  --text-11-lh: 16px;
+  --text-12: 12px;
+  --text-12-lh: 16px;
+  --text-13: 13px;
+  --text-13-lh: 20px;
+  --text-14: 14px;
+  --text-14-lh: 20px;
+  --text-16: 16px;
+  --text-16-lh: 24px;
+  --text-24: 24px;
+  --text-24-lh: 32px;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  --radius-4: 4px;
+  --radius-6: 6px;
+  --radius-8: 8px;
+  --radius-12: 12px;
+  --radius-full: 9999px;
+
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+
+  --layer-popover: 100;
+  --layer-scrim: 200;
+  --layer-dialog: 210;
+  --layer-tooltip: 300;
+
+  --font-sans:
+    "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* ── 2. Semantic roles ───────────────────────────────────────────────────────── */
+  color-scheme: light dark;
+
+  /* Surfaces: flat, separated by hairlines. */
+  /* The window behind the panels: title bar, sidebar, sign-in. main copies it (mainWindow.ts). */
+  --bg-chrome: light-dark(var(--gray-50), var(--gray-950));
+  /* A panel or card on the chrome: the PR screen, the diff, Settings' lists. */
+  --bg-raised: light-dark(var(--gray-0), var(--gray-925));
+  /* What floats over a panel: menus, popovers, dialogs, tooltips. */
+  --bg-popover: light-dark(var(--gray-0), var(--gray-900));
+  /* A well inside a panel: code, notes, file headers, a segmented control's track. */
+  --bg-sunken: light-dark(var(--gray-50), var(--gray-975));
+  /* A text field or text area. */
+  --bg-input: light-dark(var(--gray-0), var(--gray-950));
+  /* A secondary button, and under the pointer. */
+  --bg-control: light-dark(var(--gray-0), var(--gray-875));
+  --bg-control-hover: light-dark(var(--gray-50), var(--gray-850));
+  /* A row or ghost control under the pointer or the keyboard's highlight. */
+  --bg-hover: light-dark(var(--gray-75), var(--gray-875));
+  /* A control while it's pressed, or a toggle that's on. */
+  --bg-active: light-dark(var(--gray-100), var(--gray-850));
+  /* A neutral badge, chip or key cap. */
+  --bg-neutral: light-dark(var(--gray-100), var(--gray-825));
+  /* The current row: the open PR, the Settings section, the chosen reviewer. */
+  --bg-selected: light-dark(var(--blue-tint-light), var(--blue-tint-dark));
+  --bg-selected-hover: light-dark(var(--blue-tint-light-2), var(--blue-tint-dark-2));
+  --bg-scrim: light-dark(var(--black-a20), var(--black-a55));
+
+  /* A hairline: between rows, around panels and cards. Decorative, so below 3:1 on purpose. */
+  --border: light-dark(var(--gray-150), var(--gray-860));
+  /* A button's edge. Its label identifies it, so the edge stays quiet. */
+  --border-control: light-dark(var(--gray-200), var(--gray-800));
+  /* What the viewer must see to find a control: a field, checkbox or switch. 3:1 or more. */
+  --border-input: light-dark(var(--gray-450), var(--gray-600));
+  --border-input-hover: light-dark(var(--gray-550), var(--gray-500));
+
+  /* Text. --fg-muted still carries meaning, so it keeps 4.5:1 on every surface and row state;
+     --fg-disabled is for what can't be used or is only decoration. */
+  --fg: light-dark(var(--gray-ink), var(--gray-paper));
+  --fg-secondary: light-dark(var(--gray-750), var(--gray-paper-2));
+  --fg-muted: light-dark(var(--gray-650), var(--gray-mist));
+  --fg-disabled: light-dark(var(--gray-400), var(--gray-700));
+
+  /* The accent: the primary button, the selection's edge and the focus ring. */
+  --accent: light-dark(var(--blue-fill-light), var(--blue-fill-dark));
+  --accent-hover: light-dark(var(--blue-fill-light-hover), var(--blue-fill-dark-hover));
+  --fg-on-accent: var(--gray-0);
+  /* Accent as text: links and the info tone. */
+  --fg-accent: light-dark(var(--blue-text-light), var(--blue-text-dark));
+  --focus: light-dark(var(--blue-fill-light), var(--blue-ring-dark));
+
+  --success: light-dark(var(--green-text-light), var(--green-text-dark));
+  --success-bg: light-dark(var(--green-tint-light), var(--green-tint-dark));
+  --warning: light-dark(var(--orange-text-light), var(--orange-text-dark));
+  --warning-bg: light-dark(var(--orange-tint-light), var(--orange-tint-dark));
+  --danger: light-dark(var(--red-text-light), var(--red-text-dark));
+  --danger-bg: light-dark(var(--red-tint-light), var(--red-tint-dark));
+  /* A solid danger fill under a white label, such as the critical badge. */
+  --danger-solid: var(--red-fill);
+  --info: var(--fg-accent);
+  --info-bg: light-dark(var(--blue-tint-light-3), var(--blue-tint-dark-3));
+
+  /* A key cap. Inside a primary button it darkens the accent and keeps the white label. */
+  --kbd-bg: var(--bg-neutral);
+  --kbd-fg: var(--fg-muted);
+  --kbd-on-accent-bg: var(--black-a20);
+  --kbd-on-accent-fg: var(--fg-on-accent);
+
+  /* A repository's colour dot (ui/Tag.tsx). Only a dot: text never takes these colours. */
+  --repo-1: light-dark(#3270e0, #6aa0f7);
+  --repo-2: light-dark(#7446d8, #a68cf5);
+  --repo-3: light-dark(#cc3a7e, #ee7bb4);
+  --repo-4: light-dark(#d35d12, #f49450);
+  --repo-5: light-dark(#b98a06, #e5c046);
+  --repo-6: light-dark(#1f9150, #58d08a);
+  --repo-7: light-dark(#13867c, #46c9b8);
+  --repo-8: light-dark(#5f6b7d, #9aa5b5);
+
+  /* The diff. The library brings its own line colours; these are what we lay over it. */
+  --diff-bg: var(--bg-raised);
+  --diff-add: var(--success);
+  --diff-del: var(--danger);
+  --diff-cursor: var(--accent);
+
+  /* Elevation: a popover is a hairline and a soft shadow; a dialog casts more, over a scrim. */
+  --shadow-popover:
+    0 0 0 1px var(--border), 0 8px 24px -6px light-dark(var(--black-a12), var(--black-a40));
+  --shadow-dialog:
+    0 0 0 1px var(--border), 0 24px 64px -12px light-dark(var(--black-a20), var(--black-a55));
+  --shadow-control: 0 0 0 1px var(--border-control);
+  /* A chosen card's ring: a second pixel of accent inside its border. */
+  --shadow-selected: inset 0 0 0 1px var(--accent);
+  --shadow-none: none;
+
+  --focus-width: 2px;
+  --focus-offset: 2px;
+
+  /* Text styles: weight size/line-height family, for the `font` shorthand. */
+  --type-body: var(--weight-regular) var(--text-13) / var(--text-13-lh) var(--font-sans);
+  --type-small: var(--weight-regular) var(--text-12) / var(--text-12-lh) var(--font-sans);
+  --type-caption: var(--weight-medium) var(--text-11) / var(--text-11-lh) var(--font-sans);
+  --type-label: var(--weight-medium) var(--text-13) / var(--text-13-lh) var(--font-sans);
+  --type-title: var(--weight-semibold) var(--text-14) / var(--text-14-lh) var(--font-sans);
+  --type-heading: var(--weight-semibold) var(--text-16) / var(--text-16-lh) var(--font-sans);
+  --type-code: var(--weight-regular) var(--text-12) / var(--text-13-lh) var(--font-mono);
+
+  /* ── 3. Component tokens ─────────────────────────────────────────────────────── */
+  /* The header, which is also the title bar. On Linux it takes the window controls' height, which
+     main sets from HEADER in the desktop app's window; keep the fallback in step with it. */
+  --header: env(titlebar-area-height, 44px);
+  --control-h-sm: 24px;
+  --control-h: 28px;
+  --row-h: 32px;
+  /* A two-line row: the sidebar's PRs. */
+  --inbox-row-h: 48px;
+  --icon-sm: 14px;
+  /* A text area's least height: three lines and five, with its padding. */
+  --textarea-h-sm: 72px;
+  --textarea-h: 112px;
+  /* An on/off switch: the track, the thumb inside its 1px border, and how far the thumb moves. */
+  --switch-w: 32px;
+  --switch-h: 18px;
+  --switch-thumb: 12px;
+  --switch-travel: 16px;
+  --transition-control:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out);
+}
+
+/* A subtree, or the whole window, pinned to one theme. */
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}

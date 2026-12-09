@@ -1,0 +1,75 @@
+.avatar {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-full);
+  background: var(--bg-neutral);
+  color: var(--fg-secondary);
+  font: var(--type-caption);
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.avatar[data-size="16"] {
+  width: 16px;
+  height: 16px;
+  font-size: var(--text-11);
+}
+
+.avatar[data-size="24"] {
+  width: 24px;
+  height: 24px;
+}
+
+.initial,
+.image {
+  grid-area: 1 / 1;
+}
+
+/* Over the initial, so a blank placeholder leaves the initial showing through. */
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.stack {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-0-5);
+}
+
+/* An avatar with a status dot on its lower right, ringed in the surface so it reads on any photo. */
+.marked {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.mark {
+  position: absolute;
+  right: calc(-1 * var(--space-0-5));
+  bottom: calc(-1 * var(--space-0-5));
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  border: 2px solid var(--bg-raised);
+  border-radius: var(--radius-full);
+  background-color: var(--fg-muted);
+}
+
+.mark[data-mark="success"] {
+  background-color: var(--success);
+}
+
+.mark[data-mark="danger"] {
+  background-color: var(--danger);
+}
+
+/* Asked and not reviewed yet. */
+.mark[data-mark="waiting"] {
+  background-color: var(--warning);
+}

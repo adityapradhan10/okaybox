@@ -1,0 +1,49 @@
+.field {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-width: 0;
+  height: var(--control-h);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-6);
+  background-color: var(--bg-input);
+  color: var(--fg-muted);
+  transition: var(--transition-control);
+}
+
+.field:hover {
+  border-color: var(--border-input-hover);
+}
+
+/* The field shows the ring, so the icon sits inside it. */
+.field:has(.input:focus-visible) {
+  border-color: var(--focus);
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: calc(var(--focus-width) * -1 + 1px);
+}
+
+.field:has(.input:disabled) {
+  opacity: 0.5;
+}
+
+.input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  color: var(--fg);
+  font: var(--type-body);
+}
+
+.input::placeholder {
+  color: var(--fg-muted);
+}
+
+.input:focus-visible {
+  outline: none;
+}

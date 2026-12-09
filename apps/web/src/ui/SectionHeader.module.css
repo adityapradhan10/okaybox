@@ -1,0 +1,40 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  min-width: 0;
+  height: var(--row-h);
+  padding: 0 var(--space-2);
+}
+
+.header[data-flush="true"] {
+  padding: 0;
+}
+
+.title {
+  margin: 0;
+  overflow: hidden;
+  color: var(--fg-muted);
+  font: var(--type-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.count {
+  color: var(--fg-muted);
+  font: var(--type-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-0-5);
+  margin-left: auto;
+}
+
+.count:empty,
+.actions:empty {
+  display: none;
+}

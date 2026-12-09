@@ -1,0 +1,35 @@
+.badge {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--space-5);
+  padding: 0 var(--space-1-5);
+  border-radius: var(--radius-4);
+  background-color: var(--bg-active);
+  color: var(--fg-secondary);
+  font: var(--type-caption);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.badge[data-tone="success"] {
+  background-color: var(--success-bg);
+  color: var(--success);
+}
+
+.badge[data-tone="warning"] {
+  background-color: var(--warning-bg);
+  color: var(--warning);
+}
+
+.badge[data-tone="danger"] {
+  background-color: var(--danger-bg);
+  color: var(--danger);
+}
+
+.badge[data-tone="info"] {
+  background-color: var(--info-bg);
+  color: var(--info);
+}

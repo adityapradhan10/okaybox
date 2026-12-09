@@ -1,0 +1,12 @@
+/* Its colours come from the label, set on the element (label.ts). */
+.label {
+  display: inline-block;
+  max-width: 200px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  font: var(--type-caption);
+  line-height: 20px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

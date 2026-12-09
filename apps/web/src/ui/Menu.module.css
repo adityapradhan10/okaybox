@@ -1,0 +1,96 @@
+.positioner {
+  z-index: var(--layer-popover);
+  outline: none;
+}
+
+.popup {
+  box-sizing: border-box;
+  min-width: 180px;
+  max-width: 320px;
+  padding: var(--space-1);
+  border-radius: var(--radius-8);
+  background-color: var(--bg-popover);
+  box-shadow: var(--shadow-popover);
+  color: var(--fg);
+  outline: none;
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.popup[data-starting-style],
+.popup[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.98);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--row-h);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-4);
+  color: var(--fg-secondary);
+  font: var(--type-body);
+  outline: none;
+  cursor: default;
+  user-select: none;
+}
+
+.item svg {
+  flex: none;
+  color: var(--fg-muted);
+}
+
+/* The highlight is the keyboard's place too, so no ring on top of it. */
+.item[data-highlighted] {
+  background-color: var(--bg-hover);
+  color: var(--fg);
+  outline: none;
+}
+
+.item[data-danger="true"],
+.item[data-danger="true"] svg {
+  color: var(--danger);
+}
+
+.item[data-popup-open] {
+  background-color: var(--bg-hover);
+}
+
+.item[data-checked="true"] {
+  color: var(--fg);
+}
+
+.item[data-checked="true"] svg {
+  color: var(--accent);
+}
+
+.detail {
+  flex: none;
+  max-width: 120px;
+  overflow: hidden;
+  color: var(--fg-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item[data-disabled] {
+  color: var(--fg-disabled);
+}
+
+.label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.separator {
+  height: 1px;
+  margin: var(--space-1) 0;
+  background-color: var(--border);
+}

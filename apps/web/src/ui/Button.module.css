@@ -1,0 +1,138 @@
+/* Button, IconButton and LinkButton share these: one height, radius and weight per size. */
+.button {
+  box-sizing: border-box;
+  text-decoration: none;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1-5);
+  height: var(--control-h);
+  margin: 0;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-6);
+  background-color: var(--bg-control);
+  color: var(--fg);
+  font: var(--type-label);
+  white-space: nowrap;
+}
+
+.button[data-size="sm"] {
+  height: var(--control-h-sm);
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  font-size: var(--text-12);
+}
+
+.button:hover:not(:disabled, [aria-disabled="true"]) {
+  background-color: var(--bg-control-hover);
+}
+
+.button:active:not(:disabled, [aria-disabled="true"]) {
+  background-color: var(--bg-active);
+}
+
+.button[data-variant="primary"] {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: var(--fg-on-accent);
+}
+
+.button[data-variant="primary"]:hover:not(:disabled, [aria-disabled="true"]),
+.button[data-variant="primary"]:active:not(:disabled, [aria-disabled="true"]) {
+  border-color: var(--accent-hover);
+  background-color: var(--accent-hover);
+}
+
+.button[data-variant="ghost"] {
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--fg-secondary);
+}
+
+.button[data-variant="ghost"]:hover:not(:disabled, [aria-disabled="true"]) {
+  background-color: var(--bg-hover);
+  color: var(--fg);
+}
+
+.button[data-variant="danger"] {
+  border-color: var(--border-control);
+  background-color: var(--bg-control);
+  color: var(--danger);
+}
+
+.button[data-variant="danger"]:hover:not(:disabled, [aria-disabled="true"]) {
+  border-color: var(--danger);
+  background-color: var(--danger-bg);
+}
+
+.button[aria-pressed="true"] {
+  background-color: var(--bg-active);
+  color: var(--fg);
+}
+
+/* The key caps at the end: the label's gap, then caps inset as far from the edge as from the top. */
+.shortcut {
+  --kbd-h: var(--space-5);
+  margin-left: var(--space-0-5);
+}
+
+.button:has(> .shortcut) {
+  padding-right: var(--space-1);
+}
+
+.button[data-size="sm"] .shortcut {
+  --kbd-h: var(--space-4);
+}
+
+.button[data-size="sm"]:has(> .shortcut) {
+  padding-right: var(--space-0-5);
+}
+
+.button[data-variant="primary"] .shortcut {
+  --kbd-bg: var(--kbd-on-accent-bg);
+  --kbd-fg: var(--kbd-on-accent-fg);
+}
+
+/* Off: `disabled`, or `aria-disabled` on one that keeps focus and its tooltip saying why. */
+.button:disabled,
+.button[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.button[aria-busy="true"] {
+  opacity: 1;
+}
+
+.button[aria-busy="true"] svg:first-child {
+  animation: spin 800ms linear infinite;
+}
+
+.label:empty {
+  display: none;
+}
+
+/* IconButton: square, the icon alone. */
+.square {
+  width: var(--control-h);
+  padding: 0;
+}
+
+.square[data-size="sm"] {
+  width: var(--control-h-sm);
+  padding: 0;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button[aria-busy="true"] svg:first-child {
+    animation: none;
+  }
+}

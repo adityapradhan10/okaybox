@@ -1,0 +1,38 @@
+.area {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: var(--textarea-h);
+  max-height: 50vh;
+  margin: 0;
+  padding: var(--space-1-5) var(--space-2);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-6);
+  background-color: var(--bg-input);
+  color: var(--fg);
+  font: var(--type-body);
+  field-sizing: content;
+  resize: vertical;
+}
+
+.area[data-size="sm"] {
+  min-height: var(--textarea-h-sm);
+}
+
+.area:hover:not(:focus-visible) {
+  border-color: var(--border-input-hover);
+}
+
+.area::placeholder {
+  color: var(--fg-muted);
+}
+
+.area:focus-visible {
+  border-color: var(--focus);
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: calc(var(--focus-width) * -1 + 1px);
+}
+
+.area[readonly] {
+  color: var(--fg-secondary);
+}
