@@ -1,0 +1,73 @@
+/* The header's size: a quiet button, underlined with dots like a term that explains itself. */
+.size {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-4);
+  background: none;
+  color: var(--fg-muted);
+  font: var(--type-body);
+  font-variant-numeric: tabular-nums;
+}
+
+button.size {
+  cursor: default;
+  text-decoration: underline dotted;
+  text-decoration-color: var(--fg-disabled);
+  text-underline-offset: var(--space-1);
+}
+
+button.size:hover {
+  color: var(--fg-secondary);
+}
+
+button.size:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--space-0-5);
+}
+
+.add {
+  color: var(--success);
+}
+
+.del {
+  color: var(--danger);
+}
+
+.table {
+  border-collapse: collapse;
+  font: var(--type-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.table th {
+  padding: var(--space-1) var(--space-6) var(--space-1) 0;
+  color: var(--fg-secondary);
+  font-weight: var(--weight-regular);
+  text-align: left;
+}
+
+.table td {
+  padding: var(--space-1) 0 var(--space-1) var(--space-4);
+  text-align: right;
+}
+
+.table tfoot th,
+.table tfoot td {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-1-5);
+}
+
+.table tfoot th {
+  color: var(--fg);
+}
+
+.note {
+  max-width: 220px;
+  margin: var(--space-2) 0 0;
+  color: var(--fg-muted);
+  font: var(--type-small);
+}

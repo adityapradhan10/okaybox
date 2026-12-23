@@ -1,0 +1,174 @@
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A row: its mark on the rail, then who did what. The rail runs behind the marks. */
+.entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.entry::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 11.5px;
+  border-left: 1px solid var(--border);
+}
+
+.entry:first-child::before {
+  top: var(--space-3);
+}
+
+.entry:last-child::before {
+  bottom: auto;
+  height: var(--space-3);
+}
+
+.mark {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: var(--space-1) 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background-color: var(--bg-raised);
+  color: var(--fg-muted);
+}
+
+.mark[data-tone="success"] {
+  color: var(--success);
+}
+
+.mark[data-tone="danger"] {
+  color: var(--danger);
+}
+
+.mark[data-tone="info"] {
+  color: var(--info);
+}
+
+.body {
+  display: grid;
+  gap: var(--space-0-5);
+  min-width: 0;
+  padding: var(--space-1-5) var(--space-2);
+  border-radius: var(--radius-6);
+  color: var(--fg-secondary);
+  font: var(--type-body);
+  text-decoration: none;
+}
+
+a.body:hover {
+  background-color: var(--bg-hover);
+}
+
+a.body:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: calc(-1 * var(--focus-width));
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-0-5) var(--space-1-5);
+  min-height: 20px;
+}
+
+.strong {
+  color: var(--fg);
+  font-weight: var(--weight-medium);
+}
+
+.muted {
+  color: var(--fg-muted);
+}
+
+.quote {
+  color: var(--fg-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.commits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--fg-muted);
+  font: var(--type-small);
+}
+
+.commits > li {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The description: the author's face on the rail, then a card with their name and words. */
+.face {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  margin: var(--space-2) 0;
+}
+
+.post {
+  min-width: 0;
+  margin: 0 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-12);
+  background-color: var(--bg-raised);
+}
+
+.postHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1-5);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  font: var(--type-body);
+}
+
+.postBody {
+  padding: var(--space-3) var(--space-4);
+  font: var(--type-body);
+}
+
+.postBody > p {
+  margin: 0;
+}
+
+.post[data-resolved="true"] .postBody {
+  color: var(--fg-secondary);
+}
+
+/* One comment of a thread; replies sit under a hairline. */
+.reply {
+  display: grid;
+  gap: var(--space-1-5);
+}
+
+.reply + .reply {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.more {
+  display: inline-block;
+  margin-top: var(--space-3);
+  color: var(--fg-muted);
+  font: var(--type-small);
+}
