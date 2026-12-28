@@ -3,7 +3,7 @@
 // https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps#device-flow
 
 /** The okaybox OAuth app. Public by design; it is not a secret. */
-export const OAUTH_CLIENT_ID = "Ov23liLEvgPnWf8TxB7m";
+export const OAUTH_CLIENT_ID = "Ov23liHwxZMd3gsuPqzm";
 
 const SCOPES = "repo read:org";
 const GRANT_TYPE = "urn:ietf:params:oauth:grant-type:device_code";
