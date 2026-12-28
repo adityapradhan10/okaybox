@@ -315,6 +315,9 @@ something other people see. The GitHub behaviour below was checked on a throwawa
   asks the user to update it instead of saying gh isn't signed in.
 - **PATH from a launcher.** An app started from the macOS Dock or a Linux desktop launcher doesn't
   get the login shell's `PATH`, so main appends `/opt/homebrew/bin`, `/usr/local/bin` and
-  `~/.local/bin` when it runs a CLI.
+  `~/.local/bin` when it runs a CLI. If `gh` still isn't there (Homebrew on Linux, Nix, a version
+  manager), main asks the login shell for its `PATH` once, as it does for reviewer CLIs. Without
+  this, a `gh` the app can't find reads as "not signed in", with no way past the sign-in screen
+  when device sign-in is down.
 - **Enterprise hosts.** Not in v0.1. The adapter keeps the API base URL configurable so it can be
   added.
