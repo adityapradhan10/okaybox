@@ -44,10 +44,12 @@ describe("commandRunner", () => {
     try {
       const bin = path.join(home, "linuxbrew", "bin");
       await mkdir(bin, { recursive: true });
-      await writeFile(path.join(bin, "gh"), "#!/bin/sh\nprintf signed-in\n", { mode: 0o755 });
+      await writeFile(path.join(bin, "okaybox-fake-gh"), "#!/bin/sh\nprintf signed-in\n", {
+        mode: 0o755,
+      });
       await writeFile(path.join(home, ".profile"), `export PATH="${bin}:$PATH"\n`);
       const run = commandRunner(cliFinder({ PATH: "/usr/bin:/bin", HOME: home, SHELL: "/bin/sh" }));
-      expect(await run("gh", [])).toEqual({ code: 0, stdout: "signed-in" });
+      expect(await run("okaybox-fake-gh", [])).toEqual({ code: 0, stdout: "signed-in" });
     } finally {
       await rm(home, { recursive: true, force: true });
     }
