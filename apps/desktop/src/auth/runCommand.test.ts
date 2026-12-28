@@ -31,7 +31,9 @@ describe("runCommand", () => {
   });
 
   it("returns null when the command doesn't exist", async () => {
-    expect(await runCommand("okaybox-no-such-command", [])).toBeNull();
+    // No SHELL, so this never runs the developer's own login shell and its rc files.
+    const run = commandRunner(cliFinder({ PATH: process.env.PATH }));
+    expect(await run("okaybox-no-such-command", [])).toBeNull();
   });
 });
 
