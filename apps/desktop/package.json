@@ -3,6 +3,7 @@
   "productName": "okaybox",
   "version": "0.0.0",
   "private": true,
+  "homepage": "https://github.com/adityapradhan10/okaybox",
   "type": "module",
   "description": "okaybox Electron shell: main process, preload and packaging.",
   "main": "dist/main.cjs",
