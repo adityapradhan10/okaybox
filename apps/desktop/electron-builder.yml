@@ -13,7 +13,12 @@ mac:
     - target: dmg
       arch: [arm64, x64]
 linux:
+  executableName: okaybox
+  maintainer: okaybox
   category: Development
   target:
     - AppImage
     - deb
+deb:
+  packageName: okaybox
+  artifactName: okaybox_${version}_${arch}.${ext}
